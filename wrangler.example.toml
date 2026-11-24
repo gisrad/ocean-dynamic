@@ -1,0 +1,23 @@
+# Copy to wrangler.toml and fill in your Cloudflare D1/R2 resource IDs (do NOT commit wrangler.toml).
+name = "ocean-dynamic"
+main = "worker/src/index.js"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = true
+not_found_handling = "404-page"
+
+[[r2_buckets]]
+binding = "OCEAN_R2"
+bucket_name = "<YOUR_R2_BUCKET_NAME>"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "<YOUR_D1_DATABASE_NAME>"
+database_id = "<YOUR_D1_DATABASE_ID>"
+
+[triggers]
+crons = ["0 */6 * * *"]

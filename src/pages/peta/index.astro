@@ -1,0 +1,1155 @@
+---
+import OceanLayout from '../../layouts/OceanLayout.astro';
+import 'maplibre-gl/dist/maplibre-gl.css';
+
+const title = 'Peta & Globe Gelombang Interaktif · Transbulent Ocean';
+const description =
+  'Ruang kerja spasial Globe 3D Orthographic dan Peta Datar untuk prakiraan gelombang laut 7 hari NOAA GFS-Wave, arah partikel, pelabuhan perikanan, citra NASA GIBS, dan inspeksi titik Open-Meteo Marine.';
+---
+
+<OceanLayout
+  title={title}
+  description={description}
+  page="peta"
+  theme="spatial"
+  canonicalPath="/peta/"
+>
+  <main id="view-wave" class="spatial-stage" aria-label="Ruang kerja spasial prakiraan gelombang dan globe 3D">
+    <div id="globe-host" class="spatial-canvas-host" aria-label="Globe gelombang laut 3D interaktif"></div>
+
+    <div id="flat-host" class="spatial-canvas-host" hidden>
+      <div id="ocean-map" aria-label="Peta datar gelombang laut interaktif"></div>
+    </div>
+
+    <div class="ventusky-search" role="search">
+      <div class="ventusky-search-box">
+        <svg class="icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" />
+        </svg>
+        <input
+          id="spatial-search-input"
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Cari pantai, pelabuhan, atau kab/kota…"
+          aria-label="Cari pantai, pelabuhan, kabupaten/kota, atau wilayah"
+          aria-autocomplete="list"
+          aria-controls="spatial-search-results"
+          aria-expanded="false"
+        />
+      </div>
+      <div
+        id="spatial-search-results"
+        class="ventusky-search-results"
+        role="listbox"
+        aria-label="Daftar koridor pesisir, pelabuhan, dan wilayah administrasi"
+        hidden
+      ></div>
+    </div>
+
+    <div class="spatial-top-right">
+      <div class="proj-switch" role="group" aria-label="Pilih proyeksi peta">
+        <button id="btn-view-globe" type="button" aria-pressed="true">Globe 3D</button>
+        <button id="btn-view-flat" type="button" aria-pressed="false">Peta Datar</button>
+      </div>
+
+      <button
+        id="spatial-alert-chip"
+        class="alert-chip"
+        type="button"
+        aria-expanded="false"
+        aria-controls="broadcast-card"
+        title="Buka atau tutup ringkasan prakiraan gelombang"
+      >
+        <span id="spatial-alert-dot" class="alert-dot" data-bmkg="sedang" aria-hidden="true"></span>
+        <span id="spatial-alert-text" class="num">Memuat…</span>
+      </button>
+
+      <div class="spatial-export-wrap">
+        <button
+          id="export-menu-btn"
+          class="export-menu-btn"
+          type="button"
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="export-popover"
+          aria-label="Ekspor kartu atau rekam video"
+        >
+          <svg class="icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12m0 0-4-4m4 4 4-4" />
+            <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+          </svg>
+          <span>Ekspor</span>
+        </button>
+
+        <div id="export-popover" class="export-popover" role="menu" hidden>
+          <button id="btn-export-169" type="button" role="menuitem">
+            <svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="6" width="18" height="12" rx="1.5" />
+              <path d="M7 15l3.2-3.2a1 1 0 0 1 1.4 0L14 14l1.8-1.8a1 1 0 0 1 1.4 0L19 14" />
+            </svg>
+            <span>Kartu PNG 16:9</span>
+          </button>
+          <button id="btn-export-45" type="button" role="menuitem">
+            <svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="3" width="12" height="18" rx="1.5" />
+              <path d="M8.5 16l2.5-2.5a1 1 0 0 1 1.4 0l1.6 1.6 1.5-1.5a1 1 0 0 1 1.4 0L18 15" />
+            </svg>
+            <span>Kartu PNG 4:5</span>
+          </button>
+          <button id="btn-record-webm" type="button" role="menuitem">
+            <svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="6" width="13" height="12" rx="1.5" />
+              <path d="M16 10l5-3v10l-5-3z" />
+            </svg>
+            <span>Rekam Klip WebM (20 dtk)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <section
+      id="broadcast-card"
+      class="hud-card broadcast-card spatial-summary-popover"
+      aria-label="Ringkasan siaran gelombang"
+      hidden
+    >
+      <div class="broadcast-head-row">
+        <p class="hud-eyebrow">PRAKIRAAN GELOMBANG · 7 HARI</p>
+        <button id="btn-broadcast-close" type="button" class="broadcast-close-btn" aria-label="Tutup ringkasan gelombang">
+          <svg class="icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+      <h1 id="headline-title">Memuat prakiraan gelombang…</h1>
+      <p id="headline-subtitle" class="headline-subtitle">Menyelaraskan medan spektrum perairan Indonesia</p>
+      <p id="headline-summary" class="headline-summary">Menghubungkan data prakiraan gelombang NOAA GFS-Wave dan ringkasan koridor pesisir.</p>
+      <div class="headline-pills">
+        <span id="headline-bmkg-pill" class="status-pill" data-bmkg="sedang">BMKG · Memuat</span>
+        <span id="headline-rob-pill" class="status-pill rob-pill" data-rob="rendah">Rob · –</span>
+      </div>
+    </section>
+
+    <aside class="ventusky-layer-rail" role="group" aria-label="Kontrol lapisan dan mode visualisasi">
+      <button id="btn-particles" type="button" aria-pressed="true">
+        <svg class="icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 9h12m0 0-3-3m3 3-3 3" />
+          <path d="M7 16h13m0 0-3-3m3 3-3 3" />
+        </svg>
+        <span>Arah Partikel</span>
+      </button>
+
+      <button id="btn-act2" type="button" aria-pressed="false">
+        <svg class="icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 17c3.5-5 7-7 11-7 2 0 3.5.7 5 1.7" />
+          <circle cx="15" cy="10" r="2.2" />
+        </svg>
+        <span>Sorot Pesisir</span>
+      </button>
+
+      <button id="btn-story" type="button" aria-pressed="false">
+        <svg class="icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3.5 2" />
+        </svg>
+        <span>Cerita 20 dtk</span>
+      </button>
+
+      <button id="btn-palette" type="button" aria-pressed="false">
+        <svg class="icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 3v18M3 12h18" />
+        </svg>
+        <span>Skala Crameri</span>
+      </button>
+
+      <button id="btn-wave-unit" type="button" aria-pressed="false">
+        <svg class="icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12h18M7 8v8M12 6v12M17 8v8" />
+        </svg>
+        <span>Satuan: m / ft</span>
+      </button>
+
+      <div class="rail-divider" role="separator" aria-hidden="true"></div>
+
+      <button
+        id="btn-spatial-layers-toggle"
+        type="button"
+        class="rail-group-toggle"
+        aria-expanded="true"
+        aria-controls="spatial-layers-group"
+      >
+        <span class="num">LAPISAN SPASIAL</span>
+        <svg class="icon rail-chevron" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+
+      <div id="spatial-layers-group" class="rail-sub-group">
+        <button id="btn-ports" type="button" aria-pressed="false" title="Tampilkan atau sembunyikan 36 pelabuhan perikanan & ferry">
+          <svg class="icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="5" r="2.2" />
+            <path d="M12 7.2V20M5 13c0 3.9 3.1 7 7 7s7-3.1 7-7" />
+            <path d="M8.5 10.5h7" />
+          </svg>
+          <span>Pelabuhan &amp; Nelayan</span>
+        </button>
+
+        <button id="btn-admin-layer" type="button" aria-pressed="false" title="Sorot poligon Kabupaten/Kota & Provinsi pesisir terdampak">
+          <svg class="icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="4 7 11 4 20 8 17 19 8 20 4 14" />
+            <path d="M11 4v15.5M4 14l13-1" />
+          </svg>
+          <span>Dampak Kab/Kota</span>
+        </button>
+
+        <button id="btn-nasa-layer" type="button" aria-pressed="false" title="Ganti lapisan citra satelit NASA GIBS (Off · SST MUR 1km · Klorofil-a)">
+          <svg class="icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="8.5" />
+            <ellipse cx="12" cy="12" rx="11" ry="4" transform="rotate(-24 12 12)" />
+          </svg>
+          <span id="btn-nasa-label">Citra NASA</span>
+        </button>
+      </div>
+    </aside>
+
+    <aside id="colorbar" class="ventusky-colorbar spatial-colorbar-vertical" aria-label="Skala warna tinggi gelombang signifikan">
+      <div id="colorbar-gradient" class="colorbar-gradient" data-palette="broadcast" aria-hidden="true"></div>
+      <div id="colorbar-ticks" class="colorbar-ticks num">
+        <span>8+ m</span>
+        <span>6</span>
+        <span>4</span>
+        <span>2,5</span>
+        <span>1,25</span>
+        <span>0,5</span>
+        <span>0</span>
+      </div>
+    </aside>
+
+    <div id="cursor-telemetry" class="cursor-telemetry-strip num" role="status" aria-live="polite">
+      Sentuh perairan untuk bacaan Hs · Tp · Arah secara langsung
+    </div>
+
+    <section id="wave-dock" class="ventusky-timeline" aria-label="Garis waktu prakiraan gelombang 7 hari">
+      <div class="timeline-row">
+        <div class="timeline-transport">
+          <button id="btn-step-prev" type="button" aria-label="Mundur 3 jam">
+            <svg class="icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="15 6 7 12 15 18 15 6" />
+            </svg>
+          </button>
+          <button id="btn-play" type="button" aria-label="Putar atau jeda animasi gelombang" aria-pressed="false">
+            <svg class="icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="7 5 19 12 7 19 7 5" />
+            </svg>
+          </button>
+          <button id="btn-step-next" type="button" aria-label="Maju 3 jam">
+            <svg class="icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="9 6 17 12 9 18 9 6" />
+            </svg>
+          </button>
+          <button id="btn-speed" type="button" aria-label="Ubah kecepatan pemutaran">1×</button>
+        </div>
+
+        <div class="timeline-clock num">
+          <span id="clock-day" class="clock-day">– · –</span>
+          <span id="clock-time" class="clock-time">–.–– WIB</span>
+        </div>
+
+        <div class="scrubber-wrap">
+          <div id="scrubber-progress" class="scrubber-progress" aria-hidden="true"></div>
+          <input
+            id="wave-scrubber"
+            type="range"
+            min="0"
+            max="55"
+            step="0.05"
+            value="0"
+            aria-label="Garis waktu prakiraan gelombang 7 hari"
+          />
+        </div>
+
+        <div id="clock-source" class="clock-source num">NOAA GFS-Wave · Open-Meteo</div>
+      </div>
+    </section>
+
+    <div id="record-pill" class="hud-card record-pill" role="status" aria-live="polite" hidden>
+      <span class="rec-dot" aria-hidden="true"></span>
+      <span id="record-progress-text" class="num">Merekam 0 / 20 dtk…</span>
+      <button id="btn-record-cancel" type="button">Batal</button>
+    </div>
+
+    <div id="hover-readout" class="hud-card hover-readout" role="status" aria-live="polite" hidden></div>
+
+    <aside id="point-drawer" class="hud-card point-drawer" aria-label="Detail titik gelombang dan prakiraan pesisir" hidden>
+      <div class="drawer-header">
+        <div class="drawer-head-main">
+          <p id="drawer-eyebrow" class="hud-eyebrow">INSPEKSI TITIK LAUT</p>
+          <div id="drawer-title" class="drawer-title" hidden>–</div>
+          <div id="drawer-coords" class="drawer-coords num">–</div>
+        </div>
+        <button id="btn-drawer-close" type="button" aria-label="Tutup laci detail titik">
+          <svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="drawer-action-row">
+        <span id="drawer-bmkg-badge" class="status-pill" data-bmkg="sedang">–</span>
+        <a
+          id="drawer-gmaps-link"
+          class="drawer-gmaps-btn num"
+          href="https://www.google.com/maps"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>Buka di Google Maps</span>
+          <svg class="icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14m0 0-5-5m5 5-5 5" />
+          </svg>
+        </a>
+      </div>
+
+      <section id="drawer-admin-section" class="drawer-subcard" aria-label="Dampak wilayah administratif dan pelabuhan terdekat" hidden>
+        <div class="drawer-subcard-head">
+          <span class="hud-eyebrow">DAMPAK WILAYAH ADMINISTRATIF</span>
+          <span id="drawer-admin-status" class="status-pill" data-bmkg="sedang">–</span>
+        </div>
+        <div id="drawer-admin-name" class="drawer-admin-name">–</div>
+        <p id="drawer-admin-corridor" class="drawer-admin-corridor">–</p>
+        <div id="drawer-admin-ports" class="drawer-admin-ports"></div>
+      </section>
+
+      <div class="drawer-metrics-grid">
+        <div>
+          <span class="metric-k">Tinggi Signifikan (Hs)</span>
+          <strong id="drawer-hs" class="num">–</strong>
+        </div>
+        <div>
+          <span class="metric-k">Puncak Sesaat (Hmax)</span>
+          <strong id="drawer-hmax" class="num">–</strong>
+        </div>
+        <div>
+          <span class="metric-k">Periode Puncak (Tp)</span>
+          <strong id="drawer-tp" class="num">–</strong>
+        </div>
+        <div>
+          <span class="metric-k">Arah Datang</span>
+          <strong class="dir-readout">
+            <svg id="drawer-dir-arrow" class="dir-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 19V5m0 0-5 5m5-5 5 5" />
+            </svg>
+            <span id="drawer-dir-text" class="num">–</span>
+          </strong>
+        </div>
+      </div>
+
+      <section id="drawer-vessel-section" class="drawer-subcard" aria-label="Jendela keselamatan pelayaran nelayan dan kapal">
+        <div class="drawer-subcard-head">
+          <span class="hud-eyebrow">JENDELA MELAUT NELAYAN &amp; PELABUHAN</span>
+          <span id="drawer-port-kind" class="drawer-port-kind num" hidden>–</span>
+        </div>
+        <p id="drawer-port-meta" class="drawer-port-meta" hidden>–</p>
+        <div class="vessel-safety-grid">
+          <div id="vessel-small-card" class="vessel-safety-item" data-tone="aman">
+            <span class="vessel-label">Perahu &lt; 5 GT</span>
+            <strong id="vessel-small-badge" class="vessel-status num">–</strong>
+          </div>
+          <div id="vessel-medium-card" class="vessel-safety-item" data-tone="aman">
+            <span class="vessel-label">Kapal Ikan 5–30 GT</span>
+            <strong id="vessel-medium-badge" class="vessel-status num">–</strong>
+          </div>
+          <div id="vessel-ferry-card" class="vessel-safety-item" data-tone="aman">
+            <span class="vessel-label">Kapal Ferry</span>
+            <strong id="vessel-ferry-badge" class="vessel-status num">–</strong>
+          </div>
+        </div>
+      </section>
+
+      <p id="drawer-advice" class="drawer-advice">Klik lokasi laut mana pun pada peta untuk melihat kondisi gelombang dan saran pelayaran.</p>
+      <p id="drawer-swell-summary" class="drawer-swell-summary">Komponen swell primer dan wind-sea akan dimuat ketika titik dipilih.</p>
+
+      <section class="rob-card" aria-label="Informasi pasang surut dan potensi banjir rob">
+        <div class="rob-card-head">
+          <span class="hud-eyebrow">PASUT &amp; POTENSI BANJIR ROB</span>
+          <span id="drawer-rob-badge" class="status-pill rob-pill" data-rob="rendah">–</span>
+        </div>
+        <dl class="rob-metrics">
+          <div>
+            <dt>Pasut Dinamis</dt>
+            <dd id="drawer-sea-level" class="num">–</dd>
+          </div>
+          <div>
+            <dt>Total Coastal Surge</dt>
+            <dd id="drawer-surge" class="num">–</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="multimodel-box" aria-label="Perbandingan prakiraan multi-model 16 hari">
+        <div class="multimodel-head">
+          <span class="hud-eyebrow">MULTI-MODEL 16 HARI</span>
+          <div class="multimodel-legend">
+            <span><i class="swatch-gfs" aria-hidden="true"></i>NCEP GFS-Wave</span>
+            <span><i class="swatch-ecmwf" aria-hidden="true"></i>ECMWF WAM</span>
+          </div>
+        </div>
+        <div id="drawer-multimodel-svg" class="drawer-multimodel-svg" aria-label="Grafik perbandingan 16 hari GFS-Wave dan ECMWF WAM"></div>
+        <p id="drawer-model-spread" class="drawer-model-spread num">Sebaran antarmodel: –</p>
+      </section>
+
+      <p class="drawer-disclaimer">
+        Visualisasi berbasis model terbuka (NOAA/Open-Meteo &amp; NASA GIBS). Untuk keselamatan pelayaran dan peringatan dini resmi Indonesia, rujuk
+        <a href="https://maritim.bmkg.go.id/" target="_blank" rel="noopener noreferrer">BMKG Maritim</a>.
+      </p>
+    </aside>
+  </main>
+
+  <script>
+    import '../../scripts/peta-workspace.ts';
+  </script>
+
+  <noscript>
+    <section style="position:fixed;inset:0;z-index:99;background:#050911;color:#F3F6FA;padding:32px;font-family:system-ui,sans-serif;overflow:auto">
+      <h1>Transbulent Ocean · Peta &amp; Globe 3D</h1>
+      <p>Aktifkan JavaScript untuk menjalankan simulasi gelombang WebGL2, Globe 3D Orthographic, arah partikel, pelabuhan nelayan, dan inspeksi titik laut.</p>
+      <p>Untuk peringatan dini maritim resmi Indonesia, rujuk <a style="color:#18A89E" href="https://maritim.bmkg.go.id/">BMKG Maritim</a>.</p>
+    </section>
+  </noscript>
+</OceanLayout>
+
+<style>
+  @font-face {
+    font-family: "Overused Grotesk";
+    src: url("/fonts/OverusedGrotesk-VF.woff2") format("woff2");
+    font-weight: 300 900;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  :global(html[data-page="peta"]) {
+    --font-sans: "Overused Grotesk", "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  /* Row 1 Desktop (1440px): Top-left search (248px), top-center dock, top-right controls with zero collision */
+  .ventusky-search {
+    width: 248px;
+  }
+
+  .ventusky-search-box {
+    height: 38px;
+    padding: 0 10px;
+  }
+
+  .ventusky-search-box input {
+    font-size: 12.5px;
+  }
+
+  .spatial-top-right {
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  .proj-switch {
+    padding: 3px;
+  }
+
+  .proj-switch button {
+    min-height: 30px;
+    padding: 3px 9px;
+    font-size: 10.5px;
+  }
+
+  .alert-chip {
+    min-height: 38px;
+    max-width: 176px;
+    padding: 4px 10px;
+    overflow: hidden;
+  }
+
+  #spatial-alert-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+
+  .spatial-export-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .export-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 38px;
+    padding: 4px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--hud-border-strong);
+    background: var(--hud-bg);
+    color: #F3F6FA;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    backdrop-filter: blur(8px);
+    box-shadow: var(--shadow-hud);
+    white-space: nowrap;
+  }
+
+  .export-menu-btn:hover {
+    border-color: #18A89E;
+  }
+
+  @media (min-width: 1381px) {
+    :global([data-page="peta"] .ocean-dock.dock-top-pill) {
+      top: 12px;
+      height: 38px;
+      padding: 3px 5px;
+      gap: 2px;
+    }
+
+    :global([data-page="peta"] .dock-top-pill .dock-link),
+    :global([data-page="peta"] .dock-top-pill .dock-btn) {
+      min-height: 30px;
+      padding: 3px 7px;
+      font-size: 10.5px;
+      gap: 5px;
+    }
+
+    :global([data-page="peta"] .dock-top-pill .dock-kbd) {
+      display: none;
+    }
+  }
+
+  .alert-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex: none;
+    background: #2EC46B;
+  }
+
+  .alert-dot[data-bmkg="tenang"] { background: #3879B8; }
+  .alert-dot[data-bmkg="rendah"] { background: #18A89E; }
+  .alert-dot[data-bmkg="sedang"] { background: #2EC46B; }
+  .alert-dot[data-bmkg="tinggi"] { background: #F5A623; }
+  .alert-dot[data-bmkg="sangat-tinggi"] { background: #EF4444; }
+  .alert-dot[data-bmkg="ekstrem"] { background: #D946EF; }
+
+  .spatial-summary-popover {
+    top: 58px;
+    right: 12px;
+    left: auto;
+    width: min(356px, calc(100vw - 24px));
+    z-index: 34;
+  }
+
+  .broadcast-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .broadcast-close-btn {
+    width: 26px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--hud-border);
+    border-radius: 4px;
+    background: transparent;
+    color: #9FB0C3;
+  }
+
+  .broadcast-close-btn:hover {
+    color: #FFFFFF;
+    border-color: #18A89E;
+  }
+
+  .ventusky-search-results :global(.search-item-meta) {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: #9FB0C3;
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .ventusky-search-results :global(.search-item-title) {
+    font-weight: 600;
+    color: #F3F6FA;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ventusky-search-results :global(.search-empty) {
+    padding: 10px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: #9FB0C3;
+    text-align: center;
+  }
+
+  /* Left Layer Rail + Subtle Collapsible Spatial Layers */
+  .ventusky-layer-rail {
+    top: 62px;
+    max-height: calc(100dvh - 178px);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .ventusky-layer-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .rail-divider {
+    height: 1px;
+    background: rgba(148, 163, 184, 0.2);
+    margin: 2px 4px;
+  }
+
+  .ventusky-layer-rail button.rail-group-toggle {
+    min-height: 24px;
+    padding: 3px 8px;
+    justify-content: space-between;
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    color: #94A3B8;
+  }
+
+  .ventusky-layer-rail button.rail-group-toggle:hover {
+    color: #F3F6FA;
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .rail-chevron {
+    transition: transform 160ms ease;
+  }
+
+  .rail-group-toggle[aria-expanded="false"] .rail-chevron {
+    transform: rotate(-90deg);
+  }
+
+  .rail-sub-group {
+    display: grid;
+    gap: 4px;
+  }
+
+  .rail-sub-group button {
+    min-height: 29px;
+    padding: 4px 9px;
+    font-size: 11.5px;
+    color: #B4C2D2;
+  }
+
+  /* Live Cursor Telemetry Strip neatly above bottom-left of #wave-dock */
+  .cursor-telemetry-strip {
+    position: fixed;
+    left: 12px;
+    bottom: 66px;
+    z-index: 24;
+    max-width: calc(100vw - 116px);
+    padding: 5px 10px;
+    border-radius: 5px;
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    background: rgba(7, 12, 22, 0.86);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
+    color: #CBD5E1;
+    font-size: 11px;
+    line-height: 1.3;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+  }
+
+  /* Slim Vertical Colorbar on Right Edge */
+  .spatial-stage > .spatial-colorbar-vertical {
+    position: fixed;
+    right: 12px;
+    top: 50%;
+    bottom: auto;
+    left: auto;
+    transform: translateY(-50%);
+    min-width: 0;
+    width: auto;
+    padding: 10px 8px;
+    display: flex;
+    align-items: stretch;
+    gap: 7px;
+  }
+
+  .spatial-colorbar-vertical .colorbar-gradient {
+    width: 9px;
+    height: 176px;
+    border-radius: 999px;
+    background: linear-gradient(
+      to top,
+      #16324F 0%,
+      #1E5683 6.25%,
+      #1A7FBF 11%,
+      #18A89E 15.6%,
+      #2EC46B 24%,
+      #B8D92B 31.25%,
+      #F5A623 41%,
+      #F25C19 50%,
+      #D92626 63%,
+      #9E0B22 75%,
+      #7A1FA2 88%,
+      #D946EF 100%
+    );
+  }
+
+  .spatial-colorbar-vertical .colorbar-gradient[data-palette="crameri"] {
+    background: linear-gradient(
+      to top,
+      #011959 0%,
+      #103F60 16%,
+      #246161 32%,
+      #4A754E 48%,
+      #8B873A 64%,
+      #D2965A 80%,
+      #FBB1B2 92%,
+      #FACCFA 100%
+    );
+  }
+
+  .spatial-colorbar-vertical .colorbar-ticks {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+    font-size: 10px;
+    line-height: 1;
+    color: #CBD5E1;
+    min-width: 32px;
+  }
+
+  /* Sleek Single-Row Bottom Timeline on Desktop */
+  .ventusky-timeline {
+    padding: 7px 12px;
+  }
+
+  .timeline-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .timeline-transport {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex: none;
+  }
+
+  .timeline-transport button {
+    min-width: 30px;
+    min-height: 30px;
+    padding: 0 7px;
+    border-radius: 5px;
+    border: 1px solid var(--hud-border);
+    background: var(--hud-solid);
+    color: #F3F6FA;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .timeline-transport button:hover {
+    border-color: #18A89E;
+  }
+
+  .timeline-transport #btn-play {
+    width: 34px;
+    padding: 0;
+    background: #18A89E;
+    border-color: #18A89E;
+    color: #061316;
+  }
+
+  .timeline-transport #btn-speed {
+    min-width: 40px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+
+  .timeline-clock {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 7px;
+    flex: none;
+    padding-inline: 4px;
+    white-space: nowrap;
+  }
+
+  .timeline-clock .clock-day {
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    color: #9FB0C3;
+  }
+
+  .timeline-clock .clock-time {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #F3F6FA;
+  }
+
+  .timeline-row .scrubber-wrap {
+    flex: 1;
+    min-width: 110px;
+  }
+
+  .timeline-row .clock-source {
+    margin-top: 0;
+    flex: none;
+    max-width: 185px;
+    font-size: 10px;
+    color: #9FB0C3;
+  }
+
+  /* Enhanced Point / Port / Admin Drawer Blocks */
+  .drawer-head-main {
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+  }
+
+  .drawer-title {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #F8FAFC;
+  }
+
+  .drawer-action-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .drawer-gmaps-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 4px;
+    border: 1px solid rgba(56, 189, 248, 0.36);
+    background: rgba(14, 30, 48, 0.72);
+    color: #BAE6FD;
+    font-size: 11px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+  }
+
+  .drawer-gmaps-btn:hover {
+    border-color: #38BDF8;
+    background: rgba(24, 52, 82, 0.88);
+    color: #FFFFFF;
+  }
+
+  .drawer-subcard {
+    padding: 10px 11px;
+    border-radius: 5px;
+    border: 1px solid var(--hud-border);
+    background: rgba(6, 10, 17, 0.62);
+    display: grid;
+    gap: 7px;
+  }
+
+  .drawer-subcard-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .drawer-admin-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #F3F6FA;
+    line-height: 1.3;
+  }
+
+  .drawer-admin-corridor {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #CBD5E1;
+  }
+
+  .drawer-admin-ports {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .drawer-admin-ports :global(.drawer-port-chip) {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(17, 26, 39, 0.82);
+    color: #E2E8F0;
+    font-size: 11px;
+    text-align: left;
+  }
+
+  .drawer-admin-ports :global(.drawer-port-chip:hover) {
+    border-color: #18A89E;
+    color: #FFFFFF;
+    background: rgba(24, 42, 62, 0.92);
+  }
+
+  .drawer-admin-ports :global(.drawer-port-chip-dist) {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: #94A3B8;
+  }
+
+  .drawer-port-kind {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1px solid rgba(24, 168, 158, 0.42);
+    background: rgba(14, 59, 58, 0.52);
+    color: #99F6E4;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .drawer-port-meta {
+    margin: 0;
+    font-size: 11.5px;
+    color: #9FB0C3;
+    line-height: 1.4;
+  }
+
+  .vessel-safety-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .vessel-safety-item {
+    padding: 7px 7px;
+    border-radius: 4px;
+    border: 1px solid var(--hud-border);
+    background: rgba(13, 20, 31, 0.72);
+    display: grid;
+    gap: 3px;
+  }
+
+  .vessel-label {
+    font-size: 10px;
+    line-height: 1.25;
+    color: #9FB0C3;
+  }
+
+  .vessel-status {
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .vessel-safety-item[data-tone="aman"] {
+    border-color: rgba(46, 196, 107, 0.36);
+    background: rgba(15, 45, 30, 0.44);
+  }
+  .vessel-safety-item[data-tone="aman"] .vessel-status {
+    color: #6EE7B7;
+  }
+
+  .vessel-safety-item[data-tone="waspada"] {
+    border-color: rgba(245, 166, 35, 0.44);
+    background: rgba(61, 41, 6, 0.48);
+  }
+  .vessel-safety-item[data-tone="waspada"] .vessel-status {
+    color: #FCD34D;
+  }
+
+  .vessel-safety-item[data-tone="tunda"] {
+    border-color: rgba(239, 68, 68, 0.48);
+    background: rgba(74, 18, 22, 0.56);
+  }
+  .vessel-safety-item[data-tone="tunda"] .vessel-status {
+    color: #FCA5A5;
+  }
+
+  /* Prevent top-center dock from touching top-left/top-right controls on 1025–1380px laptops */
+  @media (max-width: 1380px) {
+    :global([data-page="peta"] .ocean-dock.dock-top-pill) {
+      top: 58px;
+      max-width: calc(100vw - 24px);
+    }
+
+    .ventusky-layer-rail {
+      top: 108px;
+      max-height: calc(100dvh - 224px);
+    }
+
+    .spatial-summary-popover {
+      top: 108px;
+    }
+
+    :global([data-page="peta"] .maplibregl-ctrl-top-right) {
+      top: 108px !important;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .timeline-row .clock-source {
+      display: none;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .ventusky-search {
+      top: 8px;
+      left: 8px;
+      right: auto;
+      width: calc(100vw - 196px);
+      min-width: 136px;
+    }
+
+    .ventusky-search-box {
+      height: 36px;
+      padding: 0 8px;
+      gap: 6px;
+    }
+
+    .ventusky-search-box input {
+      font-size: 12px;
+    }
+
+    .spatial-top-right {
+      top: 8px;
+      left: auto;
+      right: 8px;
+      gap: 5px;
+      flex-wrap: nowrap;
+      justify-content: flex-end;
+    }
+
+    .spatial-top-right .alert-chip {
+      display: none;
+    }
+
+    :global([data-page="peta"] .ocean-dock.dock-top-pill) {
+      top: 50px;
+      left: 8px;
+      right: 8px;
+      transform: none;
+      max-width: none;
+      height: 36px;
+      justify-content: space-between;
+    }
+
+    .proj-switch button {
+      min-height: 28px;
+      padding: 3px 7px;
+      font-size: 10px;
+    }
+
+    .export-menu-btn {
+      min-height: 34px;
+      padding: 4px 8px;
+    }
+
+    .export-menu-btn span {
+      display: none;
+    }
+
+    .ventusky-layer-rail {
+      top: 94px;
+      left: 8px;
+      padding: 4px;
+      gap: 3px;
+      max-height: calc(100dvh - 280px);
+    }
+
+    :global([data-page="peta"] .maplibregl-ctrl-top-right) {
+      top: 94px !important;
+      right: 8px !important;
+    }
+
+    .ventusky-layer-rail button {
+      min-height: 28px;
+      padding: 4px 8px;
+      font-size: 11px;
+    }
+
+    .cursor-telemetry-strip {
+      left: 8px;
+      bottom: 142px;
+      max-width: calc(100vw - 74px);
+      padding: 4px 8px;
+      font-size: 10px;
+    }
+
+    .spatial-stage > .spatial-colorbar-vertical {
+      top: auto;
+      bottom: 158px;
+      right: 8px;
+      left: auto;
+      transform: none;
+      padding: 7px 6px;
+      gap: 5px;
+    }
+
+    .spatial-colorbar-vertical .colorbar-gradient {
+      width: 7px;
+      height: 122px;
+    }
+
+    .spatial-colorbar-vertical .colorbar-ticks {
+      font-size: 9px;
+      min-width: 26px;
+    }
+
+    .timeline-row {
+      flex-wrap: wrap;
+      gap: 6px 8px;
+    }
+
+    .timeline-row .scrubber-wrap {
+      order: 3;
+      flex: 1 0 100%;
+      min-width: 0;
+    }
+
+    .timeline-clock {
+      margin-left: auto;
+    }
+
+    .spatial-summary-popover {
+      top: 96px;
+      right: 8px;
+      width: calc(100vw - 16px);
+    }
+
+    .vessel-safety-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

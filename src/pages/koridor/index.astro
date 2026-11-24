@@ -1,0 +1,661 @@
+---
+import OceanLayout from '../../layouts/OceanLayout.astro';
+
+const title = 'Briefing Koridor Pesisir & Banjir Rob · Transbulent Ocean';
+const description =
+  'Matriks risiko gelombang laut 7 hari, estimasi puncak sesaat Hmax (1,86× Hs), anomali pasang surut, wave setup, status banjir rob, dan saran keselamatan pelayaran untuk 9 koridor Indonesia serta pembanding dunia.';
+---
+<OceanLayout
+  title={title}
+  description={description}
+  page="koridor"
+  theme="paper"
+  canonicalPath="/koridor/"
+>
+  <div class="ocean-wrap koridor-page">
+    <!-- Kepala Dokumen Kebijakan & Briefing -->
+    <header class="koridor-header">
+      <div class="koridor-head-meta">
+        <p class="koridor-eyebrow num">BRIEFING PESISIR &amp; KEBIJAKAN MARITIM &middot; PRAKIRAAN 7 HARI</p>
+        <span id="koridor-run-badge" class="koridor-meta-stamp num">MEMUAT MANIFES RUN&hellip;</span>
+      </div>
+
+      <h1 class="display-h1 koridor-h1">
+        Matriks Risiko Koridor Pesisir, Gelombang Puncak &amp; Potensi Banjir Rob
+      </h1>
+      <p class="lead-copy">
+        Ringkasan operasional untuk pemerintah daerah, syahbandar, petugas kebencanaan pesisir, dan masyarakat
+        maritim. Menggabungkan tinggi gelombang signifikan (<span class="num">Hs</span>), estimasi gelombang
+        tunggal maksimum Rayleigh (<span class="num">Hmax &approx; 1,86&times; Hs</span>), serta gabungan anomali
+        pasang surut dan <em>wave setup</em> (<span class="num">Total Coastal Surge</span>).
+      </p>
+
+      <div class="koridor-controls no-print">
+        <div id="koridor-tabs" class="koridor-tabs" role="tablist" aria-label="Pilih cakupan wilayah koridor">
+          <button
+            type="button"
+            role="tab"
+            data-koridor-region="indonesia"
+            aria-selected="true"
+            class="koridor-tab-btn"
+          >
+            9 Koridor Indonesia (Khusus)
+          </button>
+          <button
+            type="button"
+            role="tab"
+            data-koridor-region="global"
+            aria-selected="false"
+            class="koridor-tab-btn"
+          >
+            10 Titik Pantau Dunia
+          </button>
+          <button
+            type="button"
+            role="tab"
+            data-koridor-region="us-west-coast"
+            aria-selected="false"
+            class="koridor-tab-btn"
+          >
+            Pantai Barat AS
+          </button>
+        </div>
+
+        <div class="koridor-action-group">
+          <button id="btn-koridor-unit" type="button" class="btn-subtle" aria-pressed="false">
+            Satuan: m / ft
+          </button>
+          <button id="btn-print-briefing" type="button" class="btn-primary">
+            <svg class="icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9V4h12v5" />
+              <rect x="4" y="9" width="16" height="8" rx="1" />
+              <path d="M7 14h10v6H7z" />
+            </svg>
+            <span>Cetak Briefing PDF</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 4 Ringkasan Eksekutif Wilayah Aktif -->
+    <section aria-label="Ringkasan eksekutif wilayah koridor aktif">
+      <div class="matrix-4">
+        <article id="koridor-kpi-wave" class="matrix-cell koridor-kpi">
+          <span class="koridor-kpi-k num">GELOMBANG PUNCAK WILAYAH</span>
+          <strong class="koridor-kpi-v num">&ndash;</strong>
+          <span class="koridor-kpi-note">Memuat puncak gelombang 7 hari&hellip;</span>
+        </article>
+        <article id="koridor-kpi-rob" class="matrix-cell koridor-kpi">
+          <span class="koridor-kpi-k num">SURGE &amp; POTENSI ROB TERTINGGI</span>
+          <strong class="koridor-kpi-v num">&ndash;</strong>
+          <span class="koridor-kpi-note">Anomali pasut + 0,15&times; Hs&hellip;</span>
+        </article>
+        <article id="koridor-kpi-dist" class="matrix-cell koridor-kpi">
+          <span class="koridor-kpi-k num">DISTRIBUSI STATUS ROB</span>
+          <strong class="koridor-kpi-v num">&ndash;</strong>
+          <span class="koridor-kpi-note">Sebaran koridor Siaga / Waspada / Rendah&hellip;</span>
+        </article>
+        <article id="koridor-kpi-run" class="matrix-cell koridor-kpi">
+          <span class="koridor-kpi-k num">SIKLUS PRAKIRAAN &amp; SUMBER</span>
+          <strong class="koridor-kpi-v num">&ndash;</strong>
+          <span class="koridor-kpi-note">NOAA WAVEWATCH III / Open-Meteo Marine</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- Tabel Swiss Matriks Koridor -->
+    <section class="koridor-table-section" aria-labelledby="koridor-table-heading">
+      <div class="koridor-table-head">
+        <h2 id="koridor-table-heading" class="koridor-eyebrow num">
+          MATRIKS PARAMETER GELOMBANG, PASUT &amp; KESELAMATAN PELAYARAN
+        </h2>
+        <span id="koridor-tz-note" class="koridor-meta-stamp num">ZONA WAKTU: WIB (ASIA/JAKARTA)</span>
+      </div>
+
+      <div class="matrix-cell koridor-table-cell">
+        <div class="ocean-table-scroll">
+          <table class="data-table koridor-data-table" aria-label="Tabel kondisi gelombang dan potensi banjir rob koridor pesisir">
+            <thead>
+              <tr>
+                <th scope="col">Koridor</th>
+                <th scope="col">Hs Puncak</th>
+                <th scope="col">Hmax (1,86&times;)</th>
+                <th scope="col">Periode Tp</th>
+                <th scope="col">Waktu Puncak</th>
+                <th scope="col">Kategori BMKG</th>
+                <th scope="col">Pasut + Setup</th>
+                <th scope="col">Saran Keselamatan</th>
+                <th scope="col" class="no-print">Peta</th>
+              </tr>
+            </thead>
+            <tbody id="koridor-table-body">
+              <tr>
+                <td colspan="9" class="num koridor-loading-cell">
+                  Memuat data matriks koridor pesisir terkini&hellip;
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rujukan Skala Resmi BMKG Maritim & Penafian -->
+    <section class="matrix-2 print-two-col" aria-label="Acuan skala BMKG Maritim dan penafian resmi">
+      <article class="matrix-cell koridor-note-card">
+        <h2 class="koridor-eyebrow num">KALIBRASI SKALA PUBLIK &amp; AMBANG ROB</h2>
+        <ul class="koridor-legend-list">
+          <li>
+            <strong>Kategori Tinggi Gelombang BMKG Maritim:</strong> Tenang (<span class="num">&lt;0,5 m</span>),
+            Rendah (<span class="num">0,5&ndash;1,25 m</span>), Sedang (<span class="num">1,25&ndash;2,5 m</span>),
+            Tinggi (<span class="num">2,5&ndash;4,0 m</span>), Sangat Tinggi (<span class="num">4,0&ndash;6,0 m</span>),
+            Ekstrem (<span class="num">&ge;6,0 m</span>).
+          </li>
+          <li>
+            <strong>Gelombang Tunggal Sesaat (<span class="num">Hmax</span>):</strong> Dihitung dengan faktor
+            distribusi Rayleigh laut dalam <span class="num">1,86 &times; Hs</span> (~1.000 gelombang dalam jendela badai 3 jam).
+          </li>
+          <li>
+            <strong>Potensi Banjir Rob (<span class="num">Total Coastal Surge</span>):</strong> Penjumlahan anomali
+            pasang surut dinamis 7 hari dan <em>wave setup</em> pesisir (<span class="num">0,15 &times; Hs</span>).
+            Ambang: Rendah (<span class="num">&lt;0,90 m</span>), Waspada (<span class="num">0,90&ndash;1,34 m</span>),
+            Siaga Banjir Rob (<span class="num">&ge;1,35 m</span>).
+          </li>
+        </ul>
+      </article>
+
+      <article class="matrix-cell koridor-note-card">
+        <h2 class="koridor-eyebrow num">RUJUKAN RESMI &amp; PENAFIAN OPERASIONAL</h2>
+        <p class="koridor-disclaimer-text">
+          Visualisasi dan ringkasan koridor pada <strong>ocean.transbulent.id</strong> disusun dari keluaran
+          model numerik terbuka NOAA WAVEWATCH III / GFS-Wave serta Open-Meteo Marine dan <strong>bukan
+          merupakan peringatan dini resmi negara</strong>.
+        </p>
+        <p class="koridor-disclaimer-text">
+          Untuk keputusan keselamatan pelayaran niaga, perahu nelayan, penutupan pelabuhan penyeberangan, dan
+          peringatan dini maritim resmi di seluruh wilayah Indonesia, wajib merujuk langsung portal{' '}
+          <a href="https://maritim.bmkg.go.id/" target="_blank" rel="noopener noreferrer">
+            BMKG Maritim (https://maritim.bmkg.go.id/)
+          </a>.
+        </p>
+        <div class="koridor-note-links no-print">
+          <a href="/peta/?view=flat&region=indonesia&act2=1" class="btn-outline">
+            Buka Peta Sorot Pesisir &rarr;
+          </a>
+          <a href="/metode/" class="btn-subtle">Baca Dokumentasi Formulasi</a>
+        </div>
+      </article>
+    </section>
+  </div>
+
+  <script>
+    import '../../scripts/koridor-page.ts';
+  </script>
+</OceanLayout>
+
+<style is:global>
+  .koridor-page {
+    display: grid;
+    gap: 28px;
+    padding-top: 28px;
+    padding-bottom: 24px;
+  }
+
+  .koridor-page > *,
+  .koridor-table-section,
+  .koridor-table-cell {
+    min-width: 0;
+  }
+
+  .koridor-header {
+    display: grid;
+    gap: 14px;
+  }
+
+  .koridor-head-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .koridor-eyebrow {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+  }
+
+  .koridor-meta-stamp {
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .koridor-h1 {
+    font-size: clamp(1.85rem, 3.4vw, 2.75rem);
+  }
+
+  .koridor-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  .koridor-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .koridor-tab-btn {
+    appearance: none;
+    min-height: 36px;
+    padding: 7px 13px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink-secondary);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+
+  .koridor-tab-btn:hover {
+    border-color: var(--border-ink);
+    color: var(--ink);
+  }
+
+  .koridor-tab-btn[aria-selected="true"] {
+    background: #14181C;
+    border-color: #14181C;
+    color: #FFFCF7;
+  }
+
+  .koridor-action-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .koridor-kpi {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+  }
+
+  .koridor-kpi-k {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .koridor-kpi-v {
+    font-size: 1.45rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+
+  .koridor-kpi-note {
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--ink-secondary);
+  }
+
+  .koridor-table-section {
+    display: grid;
+    gap: 12px;
+  }
+
+  .koridor-table-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .koridor-table-cell {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .koridor-table-section .ocean-table-scroll {
+    width: 100%;
+    overflow-x: visible;
+  }
+
+  .koridor-table-cell .koridor-data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    line-height: 1.4;
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .koridor-table-cell .koridor-data-table th,
+  .koridor-table-cell .koridor-data-table td {
+    padding: 10px 6px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .koridor-table-cell .koridor-data-table th:first-child,
+  .koridor-table-cell .koridor-data-table td:first-child {
+    padding-left: 12px;
+  }
+
+  .koridor-table-cell .koridor-data-table th:last-child,
+  .koridor-table-cell .koridor-data-table td:last-child {
+    padding-right: 10px;
+  }
+
+  .koridor-table-cell .koridor-data-table thead th {
+    background: var(--surface-muted);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+    border-bottom: 1px solid var(--border-strong);
+    white-space: normal;
+    line-height: 1.3;
+  }
+
+  @media (min-width: 961px) {
+    .koridor-table-cell .koridor-data-table {
+      table-layout: fixed;
+      width: 100%;
+    }
+
+    .koridor-table-cell .koridor-data-table th:nth-child(1) { width: 16%; }
+    .koridor-table-cell .koridor-data-table th:nth-child(2) { width: 9.5%; }
+    .koridor-table-cell .koridor-data-table th:nth-child(3) { width: 9%; }
+    .koridor-table-cell .koridor-data-table th:nth-child(4) { width: 8.5%; }
+    .koridor-table-cell .koridor-data-table th:nth-child(5) { width: 9.5%; }
+    .koridor-table-cell .koridor-data-table th:nth-child(6) { width: 11.5%; }
+    .koridor-table-cell .koridor-data-table th:nth-child(7) { width: 14%; }
+    .koridor-table-cell .koridor-data-table th:nth-child(8) { width: 12.5%; }
+    .koridor-table-cell .koridor-data-table th:nth-child(9) { width: 9.5%; }
+  }
+
+  .koridor-data-table tbody tr:hover {
+    background: rgba(236, 232, 220, 0.55);
+  }
+
+  .koridor-name-main {
+    display: block;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .koridor-name-sub {
+    display: block;
+    margin-top: 2px;
+    font-size: 10.5px;
+    color: var(--ink-muted);
+  }
+
+  .koridor-val-strong {
+    display: block;
+    font-weight: 600;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+
+  .koridor-val-sub {
+    display: block;
+    margin-top: 2px;
+    font-size: 10.5px;
+    color: var(--ink-muted);
+  }
+
+  .koridor-hs-track {
+    width: 100%;
+    max-width: 76px;
+    height: 3px;
+    background: var(--border);
+    margin: 4px 0 3px;
+    overflow: hidden;
+  }
+
+  .koridor-hs-fill {
+    display: block;
+    height: 100%;
+  }
+
+  .koridor-surge-stack {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+  }
+
+  /* Quiet tinted hairline indicators for BMKG & Rob status inside Swiss briefing matrix */
+  .koridor-table-cell .koridor-data-table .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 6px;
+    border-radius: 0;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  .koridor-table-cell .koridor-data-table .status-pill::before {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex: none;
+  }
+
+  .koridor-table-cell .koridor-data-table .status-pill[data-bmkg="tenang"] {
+    background: rgba(30, 86, 131, 0.07);
+    border-color: rgba(30, 86, 131, 0.30);
+    color: #16324F;
+  }
+
+  .koridor-table-cell .koridor-data-table .status-pill[data-bmkg="rendah"] {
+    background: rgba(15, 118, 110, 0.07);
+    border-color: rgba(15, 118, 110, 0.30);
+    color: #115E59;
+  }
+
+  .koridor-table-cell .koridor-data-table .status-pill[data-bmkg="sedang"] {
+    background: rgba(21, 128, 61, 0.07);
+    border-color: rgba(21, 128, 61, 0.30);
+    color: #166534;
+  }
+
+  .koridor-table-cell .koridor-data-table .status-pill[data-bmkg="tinggi"] {
+    background: rgba(217, 119, 6, 0.09);
+    border-color: rgba(217, 119, 6, 0.38);
+    color: #92400E;
+  }
+
+  .koridor-table-cell .koridor-data-table .status-pill[data-bmkg="sangat-tinggi"] {
+    background: rgba(185, 43, 39, 0.09);
+    border-color: rgba(185, 43, 39, 0.38);
+    color: #991B1B;
+  }
+
+  .koridor-table-cell .koridor-data-table .status-pill[data-bmkg="ekstrem"] {
+    background: rgba(126, 34, 206, 0.09);
+    border-color: rgba(126, 34, 206, 0.36);
+    color: #6B21A8;
+  }
+
+  .koridor-table-cell .koridor-data-table .rob-pill[data-rob="rendah"] {
+    background: rgba(15, 118, 110, 0.06);
+    border-color: rgba(15, 118, 110, 0.28);
+    color: #115E59;
+  }
+
+  .koridor-table-cell .koridor-data-table .rob-pill[data-rob="waspada"] {
+    background: rgba(217, 119, 6, 0.09);
+    border-color: rgba(217, 119, 6, 0.38);
+    color: #92400E;
+  }
+
+  .koridor-table-cell .koridor-data-table .rob-pill[data-rob="siaga"] {
+    background: rgba(185, 43, 39, 0.09);
+    border-color: rgba(185, 43, 39, 0.38);
+    color: #991B1B;
+  }
+
+  .koridor-table-cell .koridor-data-table .koridor-advice-cell {
+    min-width: 0;
+    max-width: none;
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: var(--ink-secondary);
+    overflow-wrap: break-word;
+  }
+
+  .koridor-rob-note {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--accent-warm);
+    font-weight: 600;
+  }
+
+  .koridor-map-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 7px;
+    border: 1px solid var(--border-ink);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  @media (max-width: 960px) {
+    .koridor-table-section .ocean-table-scroll {
+      overflow-x: auto;
+    }
+
+    .koridor-table-cell .koridor-data-table {
+      table-layout: auto;
+      min-width: 840px;
+    }
+  }
+
+  .koridor-map-link:hover {
+    background: #14181C;
+    color: #FFFCF7;
+  }
+
+  .koridor-loading-cell {
+    padding: 24px 14px;
+    text-align: center;
+    color: var(--ink-muted);
+  }
+
+  .koridor-note-card {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+  }
+
+  .koridor-legend-list {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 7px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink-secondary);
+  }
+
+  .koridor-disclaimer-text {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--ink-secondary);
+  }
+
+  .koridor-disclaimer-text a {
+    color: var(--accent-sea);
+    font-weight: 600;
+    text-underline-offset: 2px;
+  }
+
+  .koridor-note-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  @media print {
+    .koridor-page {
+      padding-top: 0 !important;
+      gap: 14pt !important;
+    }
+
+    .ocean-table-scroll {
+      overflow: visible !important;
+    }
+
+    .koridor-data-table {
+      font-size: 8.5pt !important;
+    }
+
+    .koridor-data-table th,
+    .koridor-data-table td {
+      padding: 4pt 5pt !important;
+    }
+
+    .koridor-advice-cell {
+      min-width: 0 !important;
+      max-width: none !important;
+      font-size: 8pt !important;
+    }
+
+    .status-pill {
+      padding: 2pt 4pt !important;
+      font-size: 7.5pt !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .koridor-hs-track,
+    .koridor-hs-fill {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+</style>

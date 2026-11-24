@@ -1,0 +1,134 @@
+name: Ocean SST & Marine Heatwave Ingest
+
+on:
+  schedule:
+    - cron: "30 4 * * *"
+  workflow_dispatch:
+    inputs:
+      force_full:
+        description: "Force full 1982-present ERDDAP download instead of incremental"
+        required: false
+        default: "false"
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ocean-ingest-sst
+  cancel-in-progress: true
+
+jobs:
+  ingest-sst:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests numpy
+
+      - name: Seed existing SST archive from R2 for fast incremental update
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          FORCE_FULL: ${{ github.event.inputs.force_full || 'false' }}
+        run: |
+          if [ "$FORCE_FULL" = "true" ] || [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ] || [ -z "$CF_ACCOUNT_ID" ]; then
+            echo "Skipping R2 seed (force_full=$FORCE_FULL or R2 secrets unset)."
+            exit 0
+          fi
+          BUCKET="${R2_BUCKET_NAME:-transbulent-ocean-data}"
+          ENDPOINT="https://${CF_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          mkdir -p public/data/sst
+          aws s3 sync "s3://${BUCKET}/sst" public/data/sst --endpoint-url "$ENDPOINT" || true
+
+      - name: Run NOAA OISST v2.1 ingest pipeline
+        env:
+          FORCE_FULL: ${{ github.event.inputs.force_full || 'false' }}
+        run: |
+          if [ "$FORCE_FULL" != "true" ] && [ -f public/data/sst/index.json ]; then
+            python -u scripts/ocean_ingest_sst.py --incremental
+          else
+            python -u scripts/ocean_ingest_sst.py
+          fi
+
+      - name: Verify generated SST JSON assets
+        run: |
+          python - << 'PY'
+          import json, pathlib
+          root = pathlib.Path("public/data/sst")
+          idx = json.loads((root / "index.json").read_text(encoding="utf-8"))
+          assert len(idx["regions"]) == 5, f"Expected 5 SST regions, got {len(idx['regions'])}"
+          for item in idx["regions"]:
+              p = root / f"{item['id']}.json"
+              assert p.exists(), f"Missing {p}"
+              assert p.stat().st_size < 160 * 1024, f"{p.name} too large: {p.stat().st_size} bytes"
+              data = json.loads(p.read_text(encoding="utf-8"))
+              assert len(data["threshold90"]) == 365
+              assert data["yearStart"] == 1982
+              assert data["oldRecord"]["year"] < data["currentYear"]
+              assert data["latest"]["isPreliminary"] is True
+          print("Verified 5 SST OISST v2.1 region datasets and index.json.")
+          PY
+
+      - name: Upload SST data to Cloudflare R2
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+        run: |
+          if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ] || [ -z "$CF_ACCOUNT_ID" ]; then
+            echo "R2 secrets not configured; skipping R2 upload."
+            exit 0
+          fi
+          BUCKET="${R2_BUCKET_NAME:-transbulent-ocean-data}"
+          ENDPOINT="https://${CF_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          aws s3 sync public/data/sst "s3://${BUCKET}/sst" \
+            --endpoint-url "$ENDPOINT" \
+            --cache-control "public, max-age=21600" \
+            --delete
+
+      - name: Notify ocean Worker ingest sentinel
+        env:
+          OCEAN_INGEST_TOKEN: ${{ secrets.OCEAN_INGEST_TOKEN }}
+          OCEAN_SITE_URL: ${{ vars.OCEAN_SITE_URL }}
+        run: |
+          if [ -z "$OCEAN_INGEST_TOKEN" ]; then
+            echo "OCEAN_INGEST_TOKEN not configured; skipping worker notify."
+            exit 0
+          fi
+          PAYLOAD=$(python - << 'PY'
+          import json, pathlib
+          idx = json.loads(pathlib.Path("public/data/sst/index.json").read_text(encoding="utf-8"))
+          print(json.dumps({
+              "feed": "sst",
+              "runId": idx.get("runId", f"oisst-{idx['generatedAt'][:10]}"),
+              "ok": True,
+              "summary": {
+                  "source": "noaa-oisst-v2.1",
+                  "regions": len(idx["regions"]),
+              },
+          }))
+          PY
+          )
+          BASE_URL="${OCEAN_SITE_URL:-https://ocean.transbulent.id}"
+          curl -fsS -X POST "${BASE_URL}/api/internal/notify" \
+            -H "Authorization: Bearer ${OCEAN_INGEST_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d "$PAYLOAD"

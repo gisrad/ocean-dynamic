@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+title: "Ocean Dynamic (ocean.transbulent.id): Global & Indonesian WebGL2 Wave Observatory, Coastal Impact Mapping & Marine Heatwave Dossier"
+message: "If you use this software or geospatial pipeline in academic or operational work, please cite it using these metadata."
+type: software
+authors:
+  - family-names: Fajrianshah
+    given-names: Evans Azka
+    affiliation: "National Research and Innovation Agency (BRIN); Doctoral Program in Environmental Science, Graduate School, Universitas Gadjah Mada"
+repository-code: "https://github.com/gisrad/ocean-dynamic"
+url: "https://ocean.transbulent.id"
+license: MIT
+keywords:
+  - oceanography
+  - wave-forecast
+  - maplibre-gl
+  - webgl2
+  - marine-heatwave
+  - noaa-oisst
+  - nasa-gibs
+  - indonesia

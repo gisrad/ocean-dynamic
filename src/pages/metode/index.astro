@@ -1,0 +1,683 @@
+---
+import OceanLayout from '../../layouts/OceanLayout.astro';
+
+const title = 'Metode Ilmiah & Data Terbuka · Transbulent Ocean';
+const description =
+  'Dokumentasi sumber data terbuka (NOAA WAVEWATCH III, ECMWF WAM, CMEMS, NOAA OISST v2.1, Natural Earth, geoBoundaries ADM1/ADM2, 36 Pelabuhan KKP/Penyeberangan, NASA EOSDIS GIBS), formulasi matematis Hmax 1,86× Hs, wave setup banjir rob, ambang P90 Hobday (2016), arsitektur Cloudflare Edge, jadwal cron 6-jam, dan tautan API terbuka.';
+---
+<OceanLayout
+  title={title}
+  description={description}
+  page="metode"
+  theme="paper"
+  canonicalPath="/metode/"
+>
+  <div class="ocean-wrap metode-page">
+    <!-- Kepala Dossier Ilmiah -->
+    <header class="metode-header">
+      <div class="metode-head-top">
+        <p class="metode-eyebrow num">DOKUMENTASI ILMIAH &amp; DATA TERBUKA &middot; REPRODUCIBLE PIPELINE</p>
+        <nav class="metode-head-actions no-print" aria-label="Navigasi lintas halaman">
+          <a href="/peta/" class="metode-inline-link">Buka Peta &amp; Globe &rarr;</a>
+          <span class="metode-link-sep" aria-hidden="true">&middot;</span>
+          <a href="/analisis/" class="metode-inline-link">Anomali Suhu Laut</a>
+          <span class="metode-link-sep" aria-hidden="true">&middot;</span>
+          <a href="/koridor/" class="metode-inline-link">Briefing Koridor</a>
+        </nav>
+      </div>
+
+      <h1 class="display-h1 metode-h1">
+        Metodologi Oseanografi, Formulasi Matematis &amp; Arsitektur Edge Terbuka
+      </h1>
+      <p class="lead-copy">
+        Setiap angka tinggi gelombang, elevasi pasang surut pesisir, dan kurva anomali suhu laut di{' '}
+        <span class="num">ocean.transbulent.id</span> dibangun di atas dataset publik terverifikasi, rumus fisika
+        standar literatur, serta jalur ingest otomatis yang dapat diaudit secara terbuka melalui endpoint JSON.
+      </p>
+    </header>
+
+    <!-- Bagian 1: Inventaris Sumber Data Terbuka -->
+    <section class="metode-section" aria-labelledby="metode-sources-heading">
+      <div class="metode-section-head">
+        <h2 id="metode-sources-heading" class="metode-eyebrow num">1. INVENTARIS SUMBER DATA TERBUKA &amp; LISENSI</h2>
+        <span class="metode-head-note num">9 DATASET OPERASIONAL &amp; VEKTOR PESISIR</span>
+      </div>
+
+      <div class="matrix-cell metode-table-cell">
+        <div class="ocean-table-scroll">
+          <table class="data-table metode-data-table" aria-label="Inventaris dataset oseanografi terbuka">
+            <thead>
+              <tr>
+                <th scope="col">Dataset &amp; Penyedia</th>
+                <th scope="col">Variabel Utama</th>
+                <th scope="col">Resolusi &amp; Horizon</th>
+                <th scope="col">Peran di Platform</th>
+                <th scope="col">Lisensi &amp; Atribusi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <strong>NOAA WAVEWATCH III / GFS-Wave</strong>
+                  <span class="metode-sub num">AWS S3 noaa-gfs-bdp-pds &amp; PacIOOS ERDDAP</span>
+                </td>
+                <td class="num">Hs, Tp, &theta;p, partisi swell &amp; wind-sea</td>
+                <td class="num">0,25&deg; (~27 km) &middot; langkah 3 jam &middot; 7&ndash;16 hari</td>
+                <td>Medan raster gelombang global (Babak 1 &amp; Globe 3D)</td>
+                <td>Public Domain (Pemerintah AS)</td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>Open-Meteo Marine &amp; ECMWF WAM</strong>
+                  <span class="metode-sub num">marine-api.open-meteo.com</span>
+                </td>
+                <td class="num">best_match, ncep_gfswave025, ecmwf_wam025, sea_level_height_msl</td>
+                <td class="num">~5&ndash;25 km &middot; per jam &middot; prakiraan 7&ndash;16 hari</td>
+                <td>Grid regional RI/US West, kurva multi-model, dan kalibrasi pasut koridor</td>
+                <td>CC BY 4.0 (Non-komersial terbuka)</td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>Copernicus Marine (CMEMS)</strong>
+                  <span class="metode-sub num">GLOBAL_ANALYSISFORECAST_WAV_001_027</span>
+                </td>
+                <td class="num">Vhm0, wind-sea, swell, periode, Stokes drift</td>
+                <td class="num">1/12&deg; (~9 km) &middot; langkah 3 jam &middot; 10 hari</td>
+                <td>Jalur sumber resolusi tinggi opsional (<code>--source cmems</code>)</td>
+                <td>Gratis &amp; Terbuka (Atribusi EU CMEMS)</td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>NOAA OISST v2.1</strong>
+                  <span class="metode-sub num">CoastWatch ERDDAP Agg + NrtAgg</span>
+                </td>
+                <td class="num">SST harian (&deg;C) &amp; anomali vs 1991&ndash;2020</td>
+                <td class="num">0,25&deg; &middot; harian 1982&ndash;sekarang (14 hari terakhir preliminary)</td>
+                <td>Grafik spaghetti 45 tahun &amp; deteksi Marine Heatwave (/analisis/)</td>
+                <td>Public Domain (NOAA NCEI / PSL)</td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>Natural Earth 10m / 50m</strong>
+                  <span class="metode-sub num">world-land.geojson &amp; world-borders.geojson</span>
+                </td>
+                <td>Poligon daratan, garis pantai, batas negara</td>
+                <td>Vektor multi-skala bebas ubin pihak ketiga</td>
+                <td>Masker daratan tajam GPU &amp; zona penyangga pesisir 75 km</td>
+                <td>Public Domain (Natural Earth)</td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>BMKG Maritim</strong>
+                  <span class="metode-sub num">maritim.bmkg.go.id</span>
+                </td>
+                <td>Klasifikasi 6 jenjang tinggi gelombang perairan RI</td>
+                <td>Skala publik operasional Indonesia</td>
+                <td>Penyelarasan warna, bahasa keselamatan pelayaran, &amp; rujukan resmi</td>
+                <td>Rujukan resmi peringatan dini RI</td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>Batas Administratif Indonesia (geoBoundaries ADM1/ADM2)</strong>
+                  <span class="metode-sub num">id-provinsi.geojson &amp; id-kabkota.geojson</span>
+                </td>
+                <td class="num">34 Provinsi (ADM1) &amp; 519 Kabupaten/Kota (ADM2) terpetakan ke 9 koridor</td>
+                <td>Vektor batas darat &amp; pesisir Indonesia beranotasi <code>corridorId</code></td>
+                <td>Tersembunyi pada kondisi normal di <code>/peta/</code>; menyala interaktif saat diklik untuk melihat wilayah terdampak &amp; pelabuhan terdekat</td>
+                <td>CC BY 4.0 (geoBoundaries)</td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>36 Pelabuhan Perikanan &amp; Lintas Penyeberangan</strong>
+                  <span class="metode-sub num">id-ports.json</span>
+                </td>
+                <td>Lokasi pelabuhan PPS/PPN/PPP/Ferry/Niaga &amp; titik sampel perairan luar</td>
+                <td class="num">36 pelabuhan utama RI &middot; horizon evaluasi 7 hari</td>
+                <td>Evaluasi jendela melaut 7 hari untuk 3 kelas kapal (<code>&lt; 5 GT</code>, <code>5&ndash;30 GT</code>, Ferry/Niaga) + tautan Google Maps</td>
+                <td>Kurasi Terbuka (KKP &amp; Lintas Penyeberangan RI)</td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>Citra Satelit NASA EOSDIS GIBS</strong>
+                  <span class="metode-sub num">GHRSST_L4_MUR_Sea_Surface_Temperature &amp; VIIRS_NOAA21_Chlorophyll_a</span>
+                </td>
+                <td class="num">SST harian global (~1 km) &amp; Klorofil-a warna laut (~4 km)</td>
+                <td class="num">Ubin WMTS/XYZ global harian resolusi ~1 km &amp; ~4 km</td>
+                <td>Overlay satelit opsional yang dapat diaktifkan langsung di <code>/peta/</code></td>
+                <td>Public Domain (NASA EOSDIS)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bagian 2: Formulasi Matematis (2 Kolom Ilmiah) -->
+    <section class="metode-section" aria-labelledby="metode-math-heading">
+      <div class="metode-section-head">
+        <h2 id="metode-math-heading" class="metode-eyebrow num">2. FORMULASI MATEMATIS &amp; KUANTISASI GPU</h2>
+        <span class="metode-head-note num">RAYLEIGH &middot; COASTAL SURGE &middot; HOBDAY 2016</span>
+      </div>
+
+      <div class="matrix-2 print-two-col">
+        <!-- Formula 1: Hs vs Hmax -->
+        <article class="matrix-cell metode-card">
+          <div class="metode-card-kicker num">2.1 SPEKTRUM GELOMBANG &amp; PUNCAK SESAAT</div>
+          <h2 class="metode-card-title">Tinggi Signifikan (<var>H<sub>s</sub></var>) vs Maksimum Rayleigh (<var>H<sub>max</sub></var>)</h2>
+          <p class="metode-copy">
+            Model numerik gelombang menghasilkan <strong>Tinggi Gelombang Signifikan</strong>{' '}
+            (<var>H<sub>s</sub></var> = <var>H<sub>m0</sub></var> = 4&radic;<var>m<sub>0</sub></var>), yakni
+            rata-rata sepertiga gelombang tertinggi. Dalam jendela badai ~3 jam (~1.000 gelombang laut dalam),
+            distribusi Rayleigh memprediksi puncak gelombang tunggal sesaat:
+          </p>
+          <div class="formula-block num" role="math" aria-label="H maksimum kira-kira 1,86 dikali Hs">
+            H<sub>max</sub> &approx; 1,86 &times; H<sub>s</sub> &nbsp;&nbsp;(kisaran ekstrem hingga ~2,0 &times; H<sub>s</sub>)
+          </div>
+          <p class="metode-copy">
+            Setiap titik laut dan koridor pesisir menampilkan keduanya secara berdampingan agar nelayan dan
+            nakhoda tidak menganggap <var>H<sub>s</sub></var> = 2,5 m sebagai batas atas gelombang di lapangan.
+            Pada tekstur WebGL2 <code>RGBA8</code>, kanal dikodekan sebagai{' '}
+            <span class="num">R = H<sub>s</sub>/12 m</span>, <span class="num">G = T<sub>p</sub>/25 dtk</span>,{' '}
+            <span class="num">B = &theta;<sub>p</sub>/360&deg;</span>, <span class="num">A = masker laut</span>{' '}
+            dengan ekstrapolasi tetangga laut terdekat 1 piksel agar filter bilinear GPU bebas artefak daratan.
+          </p>
+        </article>
+
+        <!-- Formula 2: Rob & Wave Setup -->
+        <article class="matrix-cell metode-card">
+          <div class="metode-card-kicker num">2.2 PASUT DINAMIS &amp; POTENSI BANJIR ROB</div>
+          <h2 class="metode-card-title">Anomali Pasut + Wave Setup (<var>&eta;<sub>surge</sub></var>)</h2>
+          <p class="metode-copy">
+            Risiko genangan pesisir (banjir rob) dihitung dari selisih puncak muka air laut terhadap rata-rata
+            7 hari ditambah dorongan gelombang pecah di zona pantai (<em>wave setup</em>):
+          </p>
+          <div class="formula-block num" role="math" aria-label="Total coastal surge sama dengan anomali pasut ditambah 0,15 kali Hs">
+            &eta;<sub>surge</sub> = &Delta;&zeta;<sub>pasut</sub> + &eta;<sub>setup</sub>,&nbsp;&nbsp;
+            &Delta;&zeta;<sub>pasut</sub> = max(0, &zeta;<sub>maks,7h</sub> &minus; &zeta;&#772;<sub>7h</sub>),&nbsp;&nbsp;
+            &eta;<sub>setup</sub> = 0,15 &times; H<sub>s</sub>
+          </div>
+          <p class="metode-copy">
+            Ambang kesiapsiagaan tiga tingkat yang dipakai pada koridor RI dan laci inspeksi titik:
+          </p>
+          <ul class="metode-list num">
+            <li><span class="status-pill rob-pill" data-rob="rendah">Rob Rendah</span> &eta;<sub>surge</sub> &lt; 0,90 m</li>
+            <li><span class="status-pill rob-pill" data-rob="waspada">Waspada Rob</span> 0,90 m &le; &eta;<sub>surge</sub> &lt; 1,35 m</li>
+            <li><span class="status-pill rob-pill" data-rob="siaga">Siaga Banjir Rob</span> &eta;<sub>surge</sub> &ge; 1,35 m</li>
+          </ul>
+        </article>
+
+        <!-- Formula 3: OISST Cosine-Weighted Mean -->
+        <article class="matrix-cell metode-card">
+          <div class="metode-card-kicker num">2.3 KLIMATOLOGI OISST v2.1 (1991&ndash;2020)</div>
+          <h2 class="metode-card-title">Rata-Rata Wilayah Berbobot Kosinus Lintang</h2>
+          <p class="metode-copy">
+            Karena sel kisi <span class="num">0,25&deg;</span> menyempit ke arah kutub proporsional terhadap{' '}
+            <var>cos(&phi;)</var>, seluruh kurva wilayah pada zona penyangga pesisir 75 km (<var>M<sub>R</sub></var>)
+            dihitung menggunakan rata-rata berbobot luas geodesik terhadap periode dasar WMO 30 tahun{' '}
+            <span class="num">1991&ndash;2020</span>:
+          </p>
+          <div class="formula-block num" role="math" aria-label="Rata-rata SST berbobot kosinus lintang dan anomali terhadap klimatologi 1991-2020">
+            T&#772;<sub>R</sub>(d, y) = [&Sigma;<sub>i&isin;M<sub>R</sub></sub> cos(&phi;<sub>i</sub>) &middot; T<sub>i</sub>(d, y)] / [&Sigma;<sub>i&isin;M<sub>R</sub></sub> cos(&phi;<sub>i</sub>)]<br />
+            &Delta;T<sub>R</sub>(d, y) = T&#772;<sub>R</sub>(d, y) &minus; T&#772;<sub>R, 1991&ndash;2020</sub>(d)
+          </div>
+          <p class="metode-copy">
+            Data tahun kabisat <span class="num">29 Feb</span> dipetakan ke indeks hari ke-58 (<span class="num">28 Feb</span>)
+            sehingga kalender 365 hari (<span class="num">1 Jan&ndash;31 Des</span>) sejajar bersih sepanjang arsip
+            1982&ndash;2026. Empat belas hari terakhir ditandai berstatus <em>preliminary</em> sesuai rilis NRT NOAA.
+          </p>
+        </article>
+
+        <!-- Formula 4: Hobday 2016 P90 -->
+        <article class="matrix-cell metode-card">
+          <div class="metode-card-kicker num">2.4 DETEKSI GELOMBANG PANAS LAUT</div>
+          <h2 class="metode-card-title">Ambang Persentil ke-90 Hobday dkk. (2016)</h2>
+          <p class="metode-copy">
+            Suatu wilayah diklasifikasikan mengalami <em>Marine Heatwave</em> (MHW) aktif apabila anomali suhu
+            harian melampaui ambang persentil ke-90 klimatologi musiman (<var>T<sub>90</sub>(d)</var>, dihitung pada
+            jendela bergerak 11 hari dan pemulusan 31 hari di periode <span class="num">1991&ndash;2020</span>)
+            selama minimal <strong>5 hari berturut-turut</strong>.
+          </p>
+          <div class="formula-block num" role="math" aria-label="Intensitas MHW adalah kelipatan selisih di atas T90">
+            I<sub>MHW</sub>(d) = [T&#772;<sub>R</sub>(d) &minus; T&#772;<sub>clim</sub>(d)] / [T<sub>90</sub>(d) &minus; T&#772;<sub>clim</sub>(d)]
+          </div>
+          <p class="metode-copy">
+            Kategori intensitas mengacu pada kelipatan <var>I<sub>MHW</sub></var>: Kategori I Sedang (1&ndash;2&times;),
+            Kategori II Kuat (2&ndash;3&times;), Kategori III Parah (3&ndash;4&times;), dan Kategori IV Ekstrem (&gt;4&times;).
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Bagian 3: Arsitektur Edge, Cron 6-Jam & Tautan API Terbuka -->
+    <section class="metode-section" aria-labelledby="metode-edge-heading">
+      <div class="metode-section-head">
+        <h2 id="metode-edge-heading" class="metode-eyebrow num">3. ARSITEKTUR EDGE, JADWAL CRON &amp; API TERBUKA</h2>
+        <span class="metode-head-note num">CLOUDFLARE PAGES &middot; D1 / R2 &middot; ENDPOINT PUBLIK</span>
+      </div>
+
+      <div class="matrix-2 print-two-col">
+        <article class="matrix-cell metode-card">
+          <h3 class="metode-card-title">Alur Ingest Cron 6-Jam &amp; Penyajian Cloudflare</h3>
+          <ul class="metode-bullet-list">
+            <li>
+              <strong>Cron Gelombang 6-Jam (<code>0 */6 * * *</code> UTC):</strong>{' '}
+              Alur kerja <code>ocean-ingest-wave.yml</code> mengunduh medan prakiraan 7 hari (56 frame langkah
+              3 jam) untuk wilayah Global, Indonesia, dan US West Coast, menguantisasi PNG <code>RGBA8</code> dan
+              menghitung <code>coastal-peaks.json</code>.
+            </li>
+            <li>
+              <strong>Cron Worker Edge (<code>0 */6 * * *</code>):</strong>{' '}
+              <code>workers/ocean-api</code> menyegarkan statistik puncak koridor langsung dari Open-Meteo Marine,
+              menyimpan metadata ke <strong>Cloudflare D1</strong>, serta membersihkan Edge Cache otomatis.
+            </li>
+            <li>
+              <strong>Cron Harian SST (<code>30 4 * * *</code> UTC):</strong>{' '}
+              <code>ocean-ingest-sst.yml</code> memperbarui arsip OISST v2.1 inkremental sejak 1982 ke{' '}
+              <strong>Cloudflare R2</strong> (<code>transbulent-ocean-data</code>).
+            </li>
+            <li>
+              <strong>Layer Vektor Pesisir, Pelabuhan &amp; Satelit NASA GIBS:</strong>{' '}
+              <code>id-provinsi.geojson</code> (<span class="num">34</span> Provinsi), <code>id-kabkota.geojson</code>{' '}
+              (<span class="num">519</span> Kabupaten/Kota), dan <code>id-ports.json</code> (<span class="num">36</span>{' '}
+              pelabuhan) disajikan statis dari Edge untuk inspeksi dampak administratif &amp; kelayakan 3 kelas kapal
+              di <code>/peta/</code>, sedangkan layer satelit <code>GHRSST_L4_MUR_Sea_Surface_Temperature</code> dan{' '}
+              <code>VIIRS_NOAA21_Chlorophyll_a</code> dimuat langsung dari ubin NASA EOSDIS GIBS saat diaktifkan.
+            </li>
+            <li>
+              <strong>Kebijakan Cache &amp; Keamanan:</strong> Aset JSON di-cache 5 menit (<code>max-age=300</code>),
+              frame PNG &amp; GeoJSON bersifat imutabel (<code>max-age=604800</code>), titik interaktif{' '}
+              <code>/api/point</code> di-snap ke kisi <span class="num">0,1&deg;</span> dengan cache 3 jam di balik
+              CSP origin tunggal yang ketat.
+            </li>
+          </ul>
+        </article>
+
+        <article class="matrix-cell metode-card">
+          <h3 class="metode-card-title">Tautan Endpoint JSON &amp; API Terbuka</h3>
+          <p class="metode-copy">
+            Seluruh keluaran data dapat diakses dan diaudit secara terbuka melalui jalur origin yang sama:
+          </p>
+          <div class="metode-api-list">
+            <a href="/data/waves/manifest.json" target="_blank" rel="noopener noreferrer" class="metode-api-row">
+              <div>
+                <code class="metode-api-path">/data/waves/manifest.json</code>
+                <span class="metode-sub">Daftar wilayah aktif, runId, batas bbox, 56 timestamp 3-jam, dan batas Hs/Tp</span>
+              </div>
+              <span class="metode-api-go num">JSON &rarr;</span>
+            </a>
+
+            <a href="/data/waves/indonesia/coastal-peaks.json" target="_blank" rel="noopener noreferrer" class="metode-api-row">
+              <div>
+                <code class="metode-api-path">/data/waves/indonesia/coastal-peaks.json</code>
+                <span class="metode-sub">Puncak Hs, Hmax, Tp, pasut dinamis, wave setup, dan status rob 9 koridor RI</span>
+              </div>
+              <span class="metode-api-go num">JSON &rarr;</span>
+            </a>
+
+            <a href="/data/waves/global/coastal-peaks.json" target="_blank" rel="noopener noreferrer" class="metode-api-row">
+              <div>
+                <code class="metode-api-path">/data/waves/global/coastal-peaks.json</code>
+                <span class="metode-sub">Puncak gelombang dan status surge 10 titik pantau samudra dunia</span>
+              </div>
+              <span class="metode-api-go num">JSON &rarr;</span>
+            </a>
+
+            <a href="/data/sst/index.json" target="_blank" rel="noopener noreferrer" class="metode-api-row">
+              <div>
+                <code class="metode-api-path">/data/sst/index.json</code>
+                <span class="metode-sub">Ringkasan 7 wilayah NOAA OISST v2.1, status MHW Hobday, dan rekor historis</span>
+              </div>
+              <span class="metode-api-go num">JSON &rarr;</span>
+            </a>
+
+            <a href="/data/geo/id-provinsi.geojson" target="_blank" rel="noopener noreferrer" class="metode-api-row">
+              <div>
+                <code class="metode-api-path">/data/geo/id-provinsi.geojson</code>
+                <span class="metode-sub">34 Provinsi Indonesia (geoBoundaries ADM1) beranotasi koridor gelombang pesisir</span>
+              </div>
+              <span class="metode-api-go num">GEOJSON &rarr;</span>
+            </a>
+
+            <a href="/data/geo/id-kabkota.geojson" target="_blank" rel="noopener noreferrer" class="metode-api-row">
+              <div>
+                <code class="metode-api-path">/data/geo/id-kabkota.geojson</code>
+                <span class="metode-sub">519 Kabupaten/Kota Indonesia (geoBoundaries ADM2) beranotasi koridor gelombang pesisir</span>
+              </div>
+              <span class="metode-api-go num">GEOJSON &rarr;</span>
+            </a>
+
+            <a href="/data/geo/id-ports.json" target="_blank" rel="noopener noreferrer" class="metode-api-row">
+              <div>
+                <code class="metode-api-path">/data/geo/id-ports.json</code>
+                <span class="metode-sub">36 Pelabuhan perikanan KKP &amp; penyeberangan untuk evaluasi jendela melaut 3 kelas kapal</span>
+              </div>
+              <span class="metode-api-go num">JSON &rarr;</span>
+            </a>
+
+            <a href="/api/health" target="_blank" rel="noopener noreferrer" class="metode-api-row">
+              <div>
+                <code class="metode-api-path">/api/health</code>
+                <span class="metode-sub">Status sentinel kesegaran ingest gelombang &amp; SST pada D1/R2</span>
+              </div>
+              <span class="metode-api-go num">STATUS &rarr;</span>
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Bagian 4: Sitasi Ilmiah & Penafian -->
+    <section class="matrix-2 print-two-col" aria-label="Sitasi ilmiah dan rujukan resmi BMKG Maritim">
+      <article class="matrix-cell metode-card">
+        <h2 class="metode-eyebrow num">REFERENSI LITERATUR &amp; SITASI</h2>
+        <ul class="metode-bullet-list">
+          <li>
+            Hobday, A. J., dkk. (2016). <em>A hierarchical approach to defining marine heatwaves</em>.
+            Progress in Oceanography, 141, 227&ndash;238.
+          </li>
+          <li>
+            Huang, B., dkk. (2021). <em>Improvements of the Daily Optimum Interpolation Sea Surface Temperature
+            (DOISST) Version 2.1</em>. Journal of Climate, 34(8), 2923&ndash;2939.
+          </li>
+          <li>
+            Tolman, H. L. / NCEP Marine Modeling and Analysis Branch. <em>NOAA WAVEWATCH III / GFS-Wave Global
+            Forecast System</em>.
+          </li>
+        </ul>
+      </article>
+
+      <article class="matrix-cell metode-card">
+        <h2 class="metode-eyebrow num">PENAFIAN RESMI KESELAMATAN MARITIM</h2>
+        <p class="metode-copy">
+          Platform <strong>ocean.transbulent.id</strong> menyajikan visualisasi riset terbuka berbasis NOAA
+          GFS-Wave, Open-Meteo Marine, dan NOAA OISST v2.1, dan <strong>bukan peringatan dini resmi negara</strong>.
+        </p>
+        <p class="metode-copy">
+          Untuk keselamatan pelayaran, aktivitas perikanan tangkap, serta informasi peringatan dini cuaca dan
+          gelombang tinggi resmi di Indonesia, rujuk langsung{' '}
+          <a href="https://maritim.bmkg.go.id/" target="_blank" rel="noopener noreferrer" class="metode-link">
+            BMKG Maritim (https://maritim.bmkg.go.id/)
+          </a>.
+        </p>
+      </article>
+    </section>
+  </div>
+</OceanLayout>
+
+<style is:global>
+  .metode-page {
+    display: grid;
+    gap: 32px;
+    padding-top: 28px;
+    padding-bottom: 24px;
+  }
+
+  .metode-page > *,
+  .metode-section,
+  .metode-table-cell,
+  .metode-card {
+    min-width: 0;
+  }
+
+  .metode-header {
+    display: grid;
+    gap: 14px;
+  }
+
+  .metode-head-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .metode-eyebrow {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+  }
+
+  .metode-head-note {
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .metode-head-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.03em;
+    color: var(--ink-secondary);
+  }
+
+  .metode-inline-link {
+    color: var(--ink-secondary);
+    text-decoration: none;
+    border-bottom: 1px solid var(--border-strong);
+    padding-bottom: 1px;
+    transition: color 120ms ease, border-color 120ms ease;
+  }
+
+  .metode-inline-link:hover {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+  }
+
+  .metode-link-sep {
+    color: var(--border-strong);
+  }
+
+  .metode-h1 {
+    font-size: clamp(1.85rem, 3.4vw, 2.75rem);
+  }
+
+  .metode-section {
+    display: grid;
+    gap: 14px;
+  }
+
+  .metode-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .metode-table-cell {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .ocean-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    line-height: 1.45;
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 11px 13px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .data-table thead th {
+    background: var(--surface-muted);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+    border-bottom: 1px solid var(--border-strong);
+    white-space: nowrap;
+  }
+
+  .metode-sub {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+
+  .metode-card {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+  }
+
+  .metode-card-kicker {
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--accent-sea);
+  }
+
+  .metode-card-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: 1.32rem;
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .metode-copy {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink-secondary);
+  }
+
+  .formula-block {
+    padding: 12px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-left: 3px solid var(--ink);
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--ink);
+    overflow-x: auto;
+  }
+
+  .metode-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 7px;
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+
+  .metode-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .metode-list .rob-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 7px;
+    border-radius: 0;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 10.5px;
+    font-weight: 500;
+  }
+
+  .metode-list .rob-pill[data-rob="rendah"] {
+    background: rgba(15, 118, 110, 0.06);
+    border-color: rgba(15, 118, 110, 0.28);
+    color: #115E59;
+  }
+
+  .metode-list .rob-pill[data-rob="waspada"] {
+    background: rgba(217, 119, 6, 0.09);
+    border-color: rgba(217, 119, 6, 0.38);
+    color: #92400E;
+  }
+
+  .metode-list .rob-pill[data-rob="siaga"] {
+    background: rgba(185, 43, 39, 0.09);
+    border-color: rgba(185, 43, 39, 0.38);
+    color: #991B1B;
+  }
+
+  .metode-bullet-list {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 8px;
+    font-size: 13.5px;
+    line-height: 1.52;
+    color: var(--ink-secondary);
+  }
+
+  .metode-api-list {
+    display: grid;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .metode-api-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 13px;
+    background: var(--bg);
+    text-decoration: none;
+    transition: background-color 120ms ease;
+  }
+
+  .metode-api-row:hover {
+    background: var(--surface-muted);
+  }
+
+  .metode-api-path {
+    display: inline-block;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .metode-api-go {
+    flex: none;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--accent-sea);
+    white-space: nowrap;
+  }
+
+  .metode-link {
+    color: var(--accent-sea);
+    font-weight: 600;
+    text-underline-offset: 2px;
+  }
+</style>

@@ -1,0 +1,634 @@
+---
+import OceanLayout from '../../layouts/OceanLayout.astro';
+
+const title = 'Anomali Suhu Laut & Marine Heatwave · Transbulent Ocean';
+const description =
+  'Jurnal klimatologi harian anomali suhu permukaan laut NOAA OISST v2.1 (1982–2026) terhadap baseline 1991–2020 serta deteksi Marine Heatwave ambang P90 Hobday dkk. (2016) untuk Indonesia dan global.';
+---
+<OceanLayout
+  title={title}
+  description={description}
+  page="analisis"
+  theme="paper"
+  canonicalPath="/analisis/"
+>
+  <section id="view-sst" class="view-sst" aria-label="Dossier anomali suhu permukaan laut dan Marine Heatwave">
+    <div class="sst-container">
+      <div class="analisis-top-intro">
+        <p class="analisis-dateline num">NOAA OISST v2.1 &middot; 1982&ndash;2026</p>
+        <nav class="analisis-top-links" aria-label="Tautan terkait analisis">
+          <a href="/metode/" class="analisis-inline-link">Rumus Hobday P90 &amp; Metodologi &rarr;</a>
+          <span class="analisis-link-sep" aria-hidden="true">&middot;</span>
+          <a href="/peta/?view=globe" class="analisis-inline-link">Buka Peta Gelombang &rarr;</a>
+        </nav>
+      </div>
+
+      <div class="sst-toolbar">
+        <nav id="sst-region-bar" class="sst-region-bar" aria-label="Pilih wilayah anomali suhu laut">
+          <button type="button" data-sst-region="global-ocean" aria-pressed="false">Lautan Dunia</button>
+          <button type="button" data-sst-region="selatan-jawa-bali" aria-pressed="true">Selatan Jawa&ndash;Bali</button>
+          <button type="button" data-sst-region="barat-sumatra" aria-pressed="false">Barat Sumatra</button>
+          <button type="button" data-sst-region="laut-natuna" aria-pressed="false">Laut Natuna</button>
+          <button type="button" data-sst-region="raja-ampat-banda" aria-pressed="false">Raja Ampat&ndash;Banda</button>
+          <button type="button" data-sst-region="indian-ocean-iod" aria-pressed="false">Samudra Hindia (IOD)</button>
+          <button type="button" data-sst-region="california-coast" aria-pressed="false">California (Demo)</button>
+        </nav>
+
+        <div class="sst-controls">
+          <button id="btn-sst-unit" type="button" aria-pressed="false">&deg;C / &deg;F</button>
+          <button id="btn-sst-p90" type="button" aria-pressed="true">Ambang P90</button>
+          <button id="btn-sst-export" type="button" title="Unduh poster grafik PNG 16:9 (1920x1080)">
+            <svg class="icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12m0 0-4-4m4 4 4-4" />
+              <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+            </svg>
+            <span>PNG 16:9</span>
+          </button>
+          <button id="btn-sst-export-45" type="button" title="Unduh poster grafik PNG 4:5 (1080x1350)">
+            <svg class="icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="3" width="12" height="18" rx="1" />
+              <path d="M9 14l2.2-2.2a1 1 0 0 1 1.4 0L15 14" />
+            </svg>
+            <span>PNG 4:5</span>
+          </button>
+        </div>
+      </div>
+
+      <header class="sst-header">
+        <p class="sst-kicker">KLIMATOLOGI PESISIR HARIAN &middot; 1982&ndash;SEKARANG</p>
+        <h1 id="sst-title" class="sst-title">Anomali Suhu Laut Selatan Jawa&ndash;Bali</h1>
+        <p id="sst-subtitle" class="sst-subtitle">
+          Kurva harian pada zona penyangga 75 km pesisir terhadap klimatologi 1991&ndash;2020 (NOAA OISST v2.1).
+        </p>
+      </header>
+
+      <div id="sst-chart-stage" class="sst-chart-stage" aria-label="Grafik garis klimatologi anomali suhu laut 1982 hingga sekarang">
+        <div id="sst-hover-tip" class="sst-hover-tip num" role="status" aria-live="polite" hidden></div>
+      </div>
+
+      <div class="sst-cards" aria-label="Ringkasan metrik anomali suhu laut">
+        <article id="sst-card-latest" class="sst-card">
+          <p class="sst-card-label">ANOMALI TERBARU</p>
+          <p class="sst-card-value num">&ndash;</p>
+          <p class="sst-card-note">Memuat nilai harian OISST v2.1.</p>
+        </article>
+        <article id="sst-card-mhw" class="sst-card">
+          <p class="sst-card-label">STATUS MARINE HEATWAVE</p>
+          <p class="sst-card-value">&ndash;</p>
+          <p class="sst-card-note">Evaluasi ambang persentil ke-90 Hobday dkk. (2016).</p>
+        </article>
+        <article id="sst-card-record" class="sst-card">
+          <p class="sst-card-label">REKOR PEMBANDING</p>
+          <p class="sst-card-value num">&ndash;</p>
+          <p class="sst-card-note">Perbandingan tahun terpanas historis sejak 1982.</p>
+        </article>
+      </div>
+
+      <!-- Matriks Komparasi 7 Wilayah Global & Indonesia -->
+      <section class="sst-matrix-section" aria-labelledby="sst-matrix-heading">
+        <div class="sst-matrix-head">
+          <div>
+            <h2 id="sst-matrix-heading" class="sst-section-kicker num">MATRIKS KOMPARASI 7 WILAYAH &middot; GLOBAL &amp; INDONESIA</h2>
+            <p class="sst-matrix-note">
+              Klik baris mana pun untuk memuat seri lengkap 45 tahun (1982&ndash;2026) pada grafik spaghetti di atas.
+            </p>
+          </div>
+          <span id="sst-matrix-stamp" class="sst-matrix-stamp num">OISST v2.1 &middot; BASELINE 1991&ndash;2020</span>
+        </div>
+
+        <div class="matrix-cell sst-table-cell">
+          <div class="ocean-table-scroll">
+            <table class="data-table sst-comparison-table" aria-label="Tabel komparasi 7 wilayah anomali suhu laut NOAA OISST v2.1">
+              <thead>
+                <tr>
+                  <th scope="col">Wilayah &amp; Zona Penyangga</th>
+                  <th scope="col">SST Terbaru</th>
+                  <th scope="col">Anomali vs 1991&ndash;2020</th>
+                  <th scope="col">Ambang P90</th>
+                  <th scope="col">Status Marine Heatwave</th>
+                  <th scope="col">Puncak 2026 vs Rekor Lama</th>
+                  <th scope="col">Grafik</th>
+                </tr>
+              </thead>
+              <tbody id="sst-comparison-body">
+                <tr>
+                  <td colspan="7" class="num sst-table-empty">
+                    Memuat indeks komparasi 7 wilayah NOAA OISST v2.1&hellip;
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <footer class="sst-footer">
+        <p>
+          <strong>Sumber &amp; Metodologi:</strong> NOAA OISST v2.1, anomali terhadap rata-rata klimatologi 1991&ndash;2020.
+          Rata-rata wilayah dihitung dengan pembobotan kosinus lintang pada zona penyangga pesisir 75 km;
+          14 hari terakhir berstatus <em>preliminary</em> (NRT). Klasifikasi <em>Marine Heatwave</em> merujuk ambang
+          persentil ke-90 musiman Hobday dkk. (2016) minimal 5 hari berturut-turut.
+        </p>
+        <p>
+          Visualisasi berbasis model dan satelit terbuka (NOAA/Open-Meteo). Untuk keselamatan pelayaran dan peringatan
+          dini resmi di Indonesia, rujuk{' '}
+          <a href="https://maritim.bmkg.go.id/" target="_blank" rel="noopener noreferrer">BMKG Maritim</a>.
+        </p>
+      </footer>
+    </div>
+  </section>
+
+  <script>
+    import '../../scripts/analisis-page.ts';
+  </script>
+</OceanLayout>
+
+<style is:global>
+  .ocean-paper-main:has(.view-sst),
+  .view-sst {
+    background: #F6F4EE;
+  }
+
+  .view-sst {
+    padding-top: 22px;
+    padding-bottom: 32px;
+  }
+
+  .view-sst .sst-container {
+    gap: 18px;
+  }
+
+  .view-sst .sst-container > *,
+  .view-sst .sst-matrix-section,
+  .view-sst .sst-table-cell,
+  .view-sst .sst-matrix-head > div {
+    min-width: 0;
+  }
+
+  .analisis-top-intro {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .analisis-dateline {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .analisis-top-links {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.03em;
+    color: var(--ink-secondary);
+  }
+
+  .analisis-inline-link {
+    color: var(--ink-secondary);
+    text-decoration: none;
+    border-bottom: 1px solid var(--border-strong);
+    padding-bottom: 1px;
+    transition: color 120ms ease, border-color 120ms ease;
+  }
+
+  .analisis-inline-link:hover {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+  }
+
+  .analisis-link-sep {
+    color: var(--border-strong);
+  }
+
+  /* Single-row hairline editorial region tab strip + compact right controls */
+  .view-sst .sst-toolbar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: nowrap;
+    padding-bottom: 0;
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  .view-sst .sst-region-bar {
+    display: flex;
+    align-items: stretch;
+    gap: 14px;
+    flex-wrap: nowrap;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .view-sst .sst-region-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .view-sst .sst-region-bar button {
+    min-height: 34px;
+    padding: 7px 1px 9px;
+    margin-bottom: -1px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+    transition: color 120ms ease, border-color 120ms ease;
+  }
+
+  .view-sst .sst-region-bar button:hover {
+    color: var(--ink);
+    border-bottom-color: var(--border-strong);
+  }
+
+  .view-sst .sst-region-bar button[aria-pressed="true"] {
+    background: transparent;
+    border-color: transparent;
+    border-bottom-color: var(--accent-warm);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .view-sst .sst-controls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex: none;
+    flex-wrap: nowrap;
+    padding-bottom: 6px;
+  }
+
+  .view-sst .sst-controls button {
+    min-height: 27px;
+    padding: 4px 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--ink-secondary);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .view-sst .sst-controls button:hover {
+    border-color: var(--border-ink);
+    color: var(--ink);
+  }
+
+  .view-sst .sst-controls button[aria-pressed="true"] {
+    background: rgba(185, 43, 39, 0.07);
+    border-color: rgba(185, 43, 39, 0.42);
+    color: var(--accent-warm);
+  }
+
+  .view-sst .sst-controls #btn-sst-export {
+    background: transparent;
+    border-color: var(--border-strong);
+    color: var(--ink);
+  }
+
+  .view-sst .sst-controls #btn-sst-export:hover,
+  .view-sst .sst-controls #btn-sst-export-45:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--surface);
+    filter: none;
+  }
+
+  /* Graph plotted directly on warm #F6F4EE archival paper — zero outer frame/box shadow */
+  .view-sst .sst-chart-stage {
+    border: none;
+    box-shadow: none;
+    background: #F6F4EE;
+    padding: 0;
+    min-height: 410px;
+  }
+
+  /* 3-column hairline summary strip directly on archival paper */
+  .view-sst .sst-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    background: transparent;
+    border: 0;
+    border-top: 1px solid var(--border-strong);
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  .view-sst .sst-card,
+  .view-sst #sst-card-latest,
+  .view-sst #sst-card-mhw,
+  .view-sst #sst-card-record {
+    border: 0;
+    border-top: 0;
+    background: transparent;
+    padding: 15px 20px;
+    gap: 5px;
+  }
+
+  .view-sst .sst-card:first-child {
+    padding-left: 0;
+  }
+
+  .view-sst .sst-card:last-child {
+    padding-right: 0;
+  }
+
+  .view-sst .sst-card + .sst-card {
+    border-left: 1px solid var(--border);
+  }
+
+  .view-sst .sst-card-label {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+  }
+
+  .view-sst .sst-card-value {
+    font-size: 21px;
+    font-weight: 600;
+  }
+
+  .view-sst #sst-card-latest .sst-card-value {
+    color: var(--accent-warm);
+  }
+
+  .view-sst .sst-card-note {
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--ink-secondary);
+  }
+
+  @media (max-width: 1080px) {
+    .view-sst .sst-toolbar {
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 0;
+    }
+
+    .view-sst .sst-region-bar {
+      width: 100%;
+      flex-wrap: wrap;
+      gap: 2px 14px;
+      overflow-x: visible;
+      border-bottom: 1px solid var(--border-strong);
+      padding-bottom: 4px;
+    }
+
+    .view-sst .sst-region-bar button {
+      margin-bottom: 0;
+      padding: 6px 1px;
+    }
+
+    .view-sst .sst-controls {
+      padding-bottom: 2px;
+      flex-wrap: wrap;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .view-sst .sst-chart-stage {
+      min-height: 310px;
+      padding: 0;
+    }
+
+    .view-sst .sst-cards {
+      grid-template-columns: 1fr;
+    }
+
+    .view-sst .sst-card,
+    .view-sst .sst-card:first-child,
+    .view-sst .sst-card:last-child {
+      padding: 13px 0;
+    }
+
+    .view-sst .sst-card + .sst-card {
+      border-left: 0;
+      border-top: 1px solid var(--border);
+    }
+  }
+
+  .sst-matrix-section {
+    display: grid;
+    gap: 12px;
+    padding-top: 6px;
+  }
+
+  .sst-matrix-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .sst-section-kicker {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .sst-matrix-stamp {
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .sst-matrix-note {
+    margin: 5px 0 0;
+    font-size: 13px;
+    color: var(--ink-secondary);
+  }
+
+  .sst-table-cell {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .ocean-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    line-height: 1.4;
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 11px 13px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .data-table thead th {
+    background: var(--surface-muted);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+    border-bottom: 1px solid var(--border-strong);
+    white-space: nowrap;
+  }
+
+  .sst-comparison-table tbody tr {
+    cursor: pointer;
+    transition: background-color 120ms ease;
+  }
+
+  .sst-comparison-table tbody tr:hover {
+    background: var(--surface-muted);
+  }
+
+  .sst-comparison-table tbody tr.is-active-row {
+    background: rgba(185, 43, 39, 0.05);
+    box-shadow: inset 3px 0 0 var(--accent-warm);
+  }
+
+  .sst-region-name {
+    display: block;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .sst-region-sub {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+
+  .sst-anom-val {
+    font-weight: 600;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .sst-anom-val.is-hot {
+    color: var(--accent-warm);
+  }
+
+  .sst-anom-val.is-cool {
+    color: var(--accent-sea);
+  }
+
+  .mhw-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 7px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .mhw-pill .indicator-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex: none;
+    background: currentColor;
+  }
+
+  .mhw-pill[data-mhw="none"] {
+    background: rgba(100, 116, 139, 0.06);
+    border-color: rgba(100, 116, 139, 0.28);
+    color: #434B54;
+  }
+
+  .mhw-pill[data-mhw="none"] .indicator-dot {
+    background: #64748B;
+  }
+
+  .mhw-pill[data-mhw="moderate"] {
+    background: rgba(217, 119, 6, 0.08);
+    border-color: rgba(217, 119, 6, 0.36);
+    color: #92400E;
+  }
+
+  .mhw-pill[data-mhw="moderate"] .indicator-dot {
+    background: #D97706;
+  }
+
+  .mhw-pill[data-mhw="strong"] {
+    background: rgba(234, 88, 12, 0.09);
+    border-color: rgba(234, 88, 12, 0.38);
+    color: #9A3412;
+  }
+
+  .mhw-pill[data-mhw="strong"] .indicator-dot {
+    background: #EA580C;
+  }
+
+  .mhw-pill[data-mhw="severe"],
+  .mhw-pill[data-mhw="extreme"] {
+    background: rgba(185, 43, 39, 0.09);
+    border-color: rgba(185, 43, 39, 0.38);
+    color: #991B1B;
+  }
+
+  .mhw-pill[data-mhw="severe"] .indicator-dot,
+  .mhw-pill[data-mhw="extreme"] .indicator-dot {
+    background: #B92B27;
+  }
+
+  .sst-mhw-sub {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+
+  .sst-record-flag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 5px;
+    background: rgba(185, 43, 39, 0.1);
+    border: 1px solid rgba(185, 43, 39, 0.38);
+    color: #991B1B;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    vertical-align: middle;
+  }
+
+  .sst-table-empty {
+    padding: 22px 14px;
+    color: var(--ink-muted);
+    text-align: center;
+  }
+</style>

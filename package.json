@@ -1,0 +1,29 @@
+{
+  "name": "ocean-dynamic",
+  "version": "3.0.0",
+  "description": "Open-source global & Indonesia ocean observatory: WebGL2 3D globe, NOAA GFS-Wave 7-day forecast, coastal impact regencies, fishermen safety windows, NASA GIBS satellite layers, and 1982–2026 Marine Heatwave dossier.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gisrad/ocean-dynamic.git"
+  },
+  "homepage": "https://ocean.transbulent.id",
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1 --port 4326",
+    "build": "astro build",
+    "preview": "astro preview --host 127.0.0.1 --port 4326",
+    "check": "tsc --noEmit",
+    "test:worker": "node --test worker/test/ocean-api.test.mjs",
+    "data:geo": "python scripts/build_world_land_mask.py && python scripts/build_accurate_corridors.py && python scripts/build_admin_impact_layer.py",
+    "data:waves": "python scripts/ocean_ingest_wave.py --source open-meteo",
+    "data:sst": "python scripts/ocean_ingest_sst.py --incremental"
+  },
+  "dependencies": {
+    "astro": "5.16.5",
+    "maplibre-gl": "^5.6.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  }
+}

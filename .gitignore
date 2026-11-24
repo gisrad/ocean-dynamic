@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.astro/
+.venv/
+__pycache__/
+*.pyc
+.wrangler/
+wrangler.toml
+.env
+.env.*
+
+# Heavy generated binary datasets & licensed/bundled font binaries (reproducible via scripts/)
+public/data/waves/
+public/data/sst/
+public/data/geo/world-land.geojson
+public/data/geo/world-borders.geojson
+public/data/geo/id-provinsi.geojson
+public/data/geo/id-kabkota.geojson
+public/fonts/*.woff2

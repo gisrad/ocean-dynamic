@@ -1,0 +1,187 @@
+---
+import OceanLayout from '../layouts/OceanLayout.astro';
+
+const title = 'Transbulent Ocean · Observatorium Gelombang, Pesisir & Suhu Laut';
+const description =
+  'Observatorium laut terbuka Indonesia dan global: prakiraan gelombang 7 hari NOAA GFS-Wave, pantauan 9 koridor pesisir & banjir rob, serta arsip anomali suhu laut NOAA OISST v2.1 (1982–2026).';
+---
+<OceanLayout
+  title={title}
+  description={description}
+  page="home"
+  theme="paper"
+  canonicalPath="/"
+>
+  <!-- Hero Full-Bleed Abyss (#050911) -->
+  <section class="abyss-hero" aria-labelledby="lobby-hero-title">
+    <div class="ocean-wrap abyss-hero-grid">
+      <div class="abyss-hero-copy">
+        <div class="abyss-meta num">
+          <span class="abyss-meta-dot" aria-hidden="true"></span>
+          <span>NOAA GFS-Wave &middot; OISST v2.1</span>
+          <span id="lobby-run-stamp">Menyelaraskan data terkini&hellip;</span>
+        </div>
+
+        <h1 id="lobby-hero-title" class="abyss-h1">
+          Samudra Indonesia &amp; dunia dalam gerak real-time.
+        </h1>
+
+        <p class="abyss-lead">
+          Prakiraan gelombang 7 hari NOAA GFS-Wave, pantauan 9 koridor perairan Nusantara serta potensi
+          banjir rob, dan arsip anomali suhu permukaan laut harian 1982–2026.
+        </p>
+
+        <div class="abyss-cta-row">
+          <a href="/peta/" class="btn-cyan">Buka Peta &amp; Globe &rarr;</a>
+          <a href="/analisis/" class="btn-abyss-ghost">Anomali Suhu 1982&ndash;2026</a>
+        </div>
+
+        <div class="abyss-metrics-strip" aria-label="Ringkasan telemetri terkini">
+          <div id="kpi-id-wave" class="abyss-metric">
+            <span class="abyss-metric-k num">Puncak RI</span>
+            <strong class="kpi-value num">&ndash;</strong>
+            <span class="kpi-meta">Memuat koridor puncak&hellip;</span>
+          </div>
+
+          <div id="kpi-id-rob" class="abyss-metric">
+            <span class="abyss-metric-k num">Surge Rob</span>
+            <strong class="kpi-value num">&ndash;</strong>
+            <span class="kpi-meta">Pasut + wave setup&hellip;</span>
+          </div>
+
+          <div id="kpi-global-sst" class="abyss-metric">
+            <span class="abyss-metric-k num">Anomali Global</span>
+            <strong class="kpi-value num">&ndash;</strong>
+            <span class="kpi-meta">OISST v2.1 vs 1991&ndash;2020&hellip;</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="abyss-globe-column">
+        <div id="lobby-focus-tabs" class="abyss-focus-tabs" role="group" aria-label="Fokus wilayah pratinjau globe">
+          <button type="button" class="abyss-focus-tab" data-globe-focus="indonesia" aria-pressed="true">
+            Indonesia
+          </button>
+          <button type="button" class="abyss-focus-tab" data-globe-focus="global" aria-pressed="false">
+            Dunia
+          </button>
+          <button type="button" class="abyss-focus-tab" data-globe-focus="us-west-coast" aria-pressed="false">
+            Pantai Barat AS
+          </button>
+        </div>
+
+        <div class="abyss-globe-wrap">
+          <div
+            id="lobby-globe-stage"
+            class="lobby-globe-stage"
+            aria-label="Pratinjau interaktif globe 3D dinamika gelombang laut Nusantara dan dunia"
+          ></div>
+
+          <article id="lobby-callout-wave" class="abyss-callout is-top-left" aria-live="polite">
+            <span id="lobby-callout-wave-label" class="abyss-callout-label num">Puncak RI &middot; 7 Hari</span>
+            <strong id="lobby-callout-wave-val" class="abyss-callout-val">Memuat koridor&hellip;</strong>
+            <div class="abyss-callout-row">
+              <span id="lobby-callout-wave-sub" class="abyss-callout-sub num">Hs &ndash; &middot; Hmax &ndash;</span>
+              <span id="lobby-callout-wave-pill" class="status-pill" data-bmkg="sedang">Sedang</span>
+            </div>
+          </article>
+
+          <article id="lobby-callout-sst" class="abyss-callout is-bottom-right" aria-live="polite">
+            <span id="lobby-callout-sst-label" class="abyss-callout-label num">OISST &middot; Global 60&deg;S&ndash;60&deg;N</span>
+            <strong id="lobby-callout-sst-val" class="abyss-callout-val num">+&ndash; &deg;C</strong>
+            <span id="lobby-callout-sst-meta" class="abyss-callout-sub">Memuat status MHW&hellip;</span>
+          </article>
+
+          <a id="lobby-globe-link" href="/peta/?view=globe" class="lobby-globe-chip num">
+            Putar Globe Penuh &rarr;
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Below the Fold: Warm Archival Paper (#F6F4EE) -->
+  <div class="lobby-paper-band">
+    <div class="ocean-wrap lobby-paper-inner">
+      <!-- 1. Pantauan 9 Koridor Nusantara -->
+      <section class="lobby-section" aria-labelledby="lobby-corridors-heading">
+        <div class="lobby-section-head">
+          <div class="lobby-section-titlegroup">
+            <span class="eyebrow-sq">Prakiraan 7 Hari &middot; Skala BMKG Maritim &amp; Pasut</span>
+            <h2 id="lobby-corridors-heading" class="display-h2">Pantauan 9 Koridor Nusantara</h2>
+          </div>
+          <a href="/koridor/" class="btn-subtle">Briefing &amp; Cetak PDF &rarr;</a>
+        </div>
+
+        <div id="lobby-corridor-strip" class="corridor-dispatch" aria-live="polite">
+          <div class="lobby-corridor-loading num">
+            Memuat 9 koridor perairan Indonesia dari prakiraan gelombang terkini&hellip;
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Sorotan Marine Heatwave (NOAA OISST v2.1) -->
+      <section class="lobby-section" aria-labelledby="lobby-mhw-heading">
+        <div class="lobby-section-head">
+          <div class="lobby-section-titlegroup">
+            <span class="eyebrow-sq">NOAA OISST v2.1 &middot; Klimatologi 1991&ndash;2020</span>
+            <h2 id="lobby-mhw-heading" class="display-h2">Sorotan Marine Heatwave</h2>
+          </div>
+          <a href="/analisis/" class="btn-subtle">Jurnal Anomali 1982&ndash;2026 &rarr;</a>
+        </div>
+
+        <div id="lobby-mhw-spread" class="mhw-spread" aria-live="polite">
+          <div class="lobby-corridor-loading num" style="grid-column: 1 / -1;">
+            Memuat sorotan Marine Heatwave NOAA OISST v2.1&hellip;
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Navigasi Fungsional 3 Kolom -->
+      <section class="lobby-section" aria-labelledby="lobby-functional-heading">
+        <div class="lobby-section-head">
+          <div class="lobby-section-titlegroup">
+            <span id="lobby-functional-heading" class="eyebrow-sq">Jalur Operasional Observatorium</span>
+            <h2 class="display-h2">Akses Peta, Briefing Pesisir &amp; Dokumentasi</h2>
+          </div>
+        </div>
+
+        <div class="functional-nav-3">
+          <a href="/peta/?region=indonesia&layers=ports" class="functional-col">
+            <span class="functional-kicker num">01 &middot; Pelayaran &amp; Pelabuhan</span>
+            <h3 class="functional-title">Masyarakat &amp; Nelayan</h3>
+            <p class="functional-copy">
+              Pantau pelabuhan perikanan Nusantara, batas kelayakan kapal kecil hingga feri, arah
+              rambat partikel gelombang, dan estimasi puncak sesaat <span class="num">Hmax</span>.
+            </p>
+            <span class="functional-cta">Buka Peta &amp; Pelabuhan RI &rarr;</span>
+          </a>
+
+          <a href="/koridor/" class="functional-col">
+            <span class="functional-kicker num">02 &middot; Kebijakan &amp; Kebencanaan</span>
+            <h3 class="functional-title">Pemerintah &amp; Kebijakan PDF</h3>
+            <p class="functional-copy">
+              Matriks risiko 9 koridor Indonesia lengkap dengan anomali pasang surut, <em>wave
+              setup</em>, status siaga banjir rob, serta ringkasan siap cetak A4.
+            </p>
+            <span class="functional-cta">Buka Briefing &amp; Cetak PDF &rarr;</span>
+          </a>
+
+          <a href="/metode/" class="functional-col">
+            <span class="functional-kicker num">03 &middot; Sains &amp; Transparansi</span>
+            <h3 class="functional-title">Metode &amp; Data Terbuka</h3>
+            <p class="functional-copy">
+              Dokumentasi persamaan Rayleigh, deteksi persentil ke-90 Hobday dkk. (2016), arsitektur
+              ingest 6-jam, dan audit langsung endpoint JSON publik.
+            </p>
+            <span class="functional-cta">Baca Metode &amp; API Terbuka &rarr;</span>
+          </a>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    import '../scripts/home-lobby.ts';
+  </script>
+</OceanLayout>
