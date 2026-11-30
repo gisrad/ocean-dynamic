@@ -21,7 +21,7 @@ concurrency:
 jobs:
   ingest-sst:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 60
 
     steps:
       - name: Checkout repository
@@ -37,6 +37,15 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install requests numpy
+
+      - name: Restore cached SST archive for fast incremental update
+        if: ${{ inputs.force_full != true }}
+        uses: actions/cache@v4
+        with:
+          path: public/data/sst
+          key: ocean-sst-archive-${{ github.run_id }}
+          restore-keys: |
+            ocean-sst-archive-
 
       - name: Seed existing SST archive from R2 for fast incremental update
         env:
@@ -61,9 +70,9 @@ jobs:
           FORCE_FULL: ${{ github.event.inputs.force_full || 'false' }}
         run: |
           if [ "$FORCE_FULL" != "true" ] && [ -f public/data/sst/index.json ]; then
-            python -u scripts/ocean_ingest_sst.py --incremental
+            python -u scripts/ocean_ingest_sst.py --incremental --out-dir public/data/sst
           else
-            python -u scripts/ocean_ingest_sst.py
+            python -u scripts/ocean_ingest_sst.py --out-dir public/data/sst
           fi
 
       - name: Verify generated SST JSON assets
@@ -71,8 +80,10 @@ jobs:
           python - << 'PY'
           import json, pathlib
           root = pathlib.Path("public/data/sst")
+          corridors = json.loads(pathlib.Path("scripts/ocean_corridors.json").read_text(encoding="utf-8"))
+          expected_ids = list(corridors["sstRegions"].keys())
           idx = json.loads((root / "index.json").read_text(encoding="utf-8"))
-          assert len(idx["regions"]) == 5, f"Expected 5 SST regions, got {len(idx['regions'])}"
+          assert len(idx["regions"]) == len(expected_ids), f"Expected {len(expected_ids)} SST regions, got {len(idx['regions'])}"
           for item in idx["regions"]:
               p = root / f"{item['id']}.json"
               assert p.exists(), f"Missing {p}"
@@ -82,7 +93,7 @@ jobs:
               assert data["yearStart"] == 1982
               assert data["oldRecord"]["year"] < data["currentYear"]
               assert data["latest"]["isPreliminary"] is True
-          print("Verified 5 SST OISST v2.1 region datasets and index.json.")
+          print(f"Verified {len(expected_ids)} SST OISST v2.1 region datasets and index.json.")
           PY
 
       - name: Upload SST data to Cloudflare R2

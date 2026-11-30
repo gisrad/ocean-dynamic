@@ -9,7 +9,7 @@ Supports:
   - --source gfs-s3: NOAA GFS-Wave 0.25 deg GRIB2 from AWS Open Data S3 (xarray + cfgrib)
   - --source cmems: Copernicus Marine GLOBAL_ANALYSISFORECAST_WAV_001_027 (1/12 deg)
 
-Outputs under apps/ocean/public/data/waves/:
+Outputs under public/data/waves/:
   - manifest.json
   - <region>/frames/f00.png .. f55.png (RGBA8 quantized ocean textures, row 0 = latMax, A=255)
   - <region>/coastal-peaks.json
@@ -497,8 +497,6 @@ def ingest_global_open_meteo_fallback(
 
     land_path = (
         Path(__file__).resolve().parent.parent
-        / "apps"
-        / "ocean"
         / "public"
         / "data"
         / "geo"
@@ -984,7 +982,7 @@ def main() -> int:
     parser.add_argument(
         "--out-dir",
         type=Path,
-        default=repo_root / "apps" / "ocean" / "public" / "data" / "waves",
+        default=repo_root / "public" / "data" / "waves",
         help="Output directory for waves data",
     )
     parser.add_argument(

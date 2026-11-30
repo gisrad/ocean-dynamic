@@ -55,7 +55,7 @@ jobs:
           COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_SERVICE_USERNAME }}
           COPERNICUSMARINE_SERVICE_PASSWORD: ${{ secrets.COPERNICUSMARINE_SERVICE_PASSWORD }}
         run: |
-          python -u scripts/ocean_ingest_wave.py --source "$WAVE_SOURCE"
+          python -u scripts/ocean_ingest_wave.py --source "$WAVE_SOURCE" --out-dir public/data/waves
 
       - name: Verify generated wave assets
         run: |

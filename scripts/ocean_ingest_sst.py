@@ -6,7 +6,7 @@ Fetches real daily OISST v2.1 from NOAA CoastWatch ERDDAP
 from 1982 to latest available date, computes cosine-latitude weighted coastal means,
 1991-2020 climatology, Hobday et al. (2016) 90th-percentile seasonal MHW thresholds,
 active MHW category, historical records, and outputs compact JSONs under
-apps/ocean/public/data/sst/.
+public/data/sst/.
 """
 
 from __future__ import annotations
@@ -164,7 +164,7 @@ def fetch_erddap_csv(
     lon_hi: float,
     lon_stride: int,
     preferred_base: str = ERDDAP_PRIMARY,
-    retries: int = 5,
+    retries: int = 6,
     timeout: int = 150,
 ) -> str:
     """Download an ERDDAP OISST CSV slice with retries across primary and fallback mirrors."""
@@ -176,7 +176,7 @@ def fetch_erddap_csv(
     other_base = ERDDAP_FALLBACK if preferred_base == ERDDAP_PRIMARY else ERDDAP_PRIMARY
     last_err: Exception | None = None
     for attempt in range(retries):
-        base = preferred_base if attempt < 2 else (other_base if attempt == 2 else preferred_base)
+        base = preferred_base if attempt % 2 == 0 else other_base
         url = f"{base}/{dataset}.csv?{query}"
         try:
             resp = requests.get(
@@ -189,6 +189,7 @@ def fetch_erddap_csv(
             ):
                 return ""
             if resp.status_code == 408 or resp.status_code == 429 or resp.status_code >= 500:
+                last_err = RuntimeError(f"HTTP {resp.status_code} from {base}")
                 wait_s = min(30.0, 3.0 * (2**attempt))
                 print(
                     f"[warn] HTTP {resp.status_code} for {dataset} {t_start[:10]}..{t_end[:10]} ({base[:26]}), "
@@ -462,8 +463,8 @@ def ingest_sst_region(
         flush=True,
     )
 
-    # Fetch Agg chunks concurrently (bounded to 5 workers)
-    with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
+    # Fetch Agg chunks concurrently (bounded to 3 workers to avoid ERDDAP 502/503 overload)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
         futures = {
             pool.submit(
                 fetch_erddap_csv,
@@ -735,7 +736,7 @@ def main() -> int:
     parser.add_argument(
         "--out-dir",
         type=Path,
-        default=repo_root / "apps" / "ocean" / "public" / "data" / "sst",
+        default=repo_root / "public" / "data" / "sst",
         help="Output directory for SST JSON files",
     )
     parser.add_argument(
